@@ -35,7 +35,7 @@
     return window.location.origin + window.location.pathname
   }
 
-  // ─── SELETORES DO SITE (ver DIAGNOSTICO_LEILO.md) ──────────────────────────
+  // ─── SELETORES DO SITE (o sufixo muda a cada redesign) ──────────────────────────
   // O sufixo "-julho2026" muda a cada redesign do site — é o primeiro sintoma de quebra.
   const SELETORES = {
     lance: [
