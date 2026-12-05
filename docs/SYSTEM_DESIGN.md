@@ -23,7 +23,6 @@ flowchart LR
   CS -->|runtime messages| SW
   SW -->|recheck closing time| API
   SW -->|own API key| LLM[OpenAI or Gemini]
-  SW -.->|disabled in options| HOSTED[leilometro-api]
   CS -->|no-key mode: copy prompt, open tab| CHAT[ChatGPT, Gemini or Claude]
   WEB[leilometro.com.br] -->|installed check| SW
 ```
@@ -46,9 +45,8 @@ There is no database. Everything is in `chrome.storage` (`lib/storage.js`).
 | `lot:<uuid>` | `local` | Site snapshot, user edits and notes, alerts, bid history (up to 300 points), AI cache |
 | `lm_ui` | `local` | Panel position and collapsed sections |
 | `lm_ai` | `local` | AI mode, provider, API key, model |
-| `instalacaoId` | `local` | Random install identifier for the hosted AI quota |
 
-The store keeps at most 300 lots and removes the oldest ones that are neither favorite nor in the comparison. Settings, UI state and lots can be exported and imported as JSON; the AI key is not exported.
+The store keeps at most 300 lots and removes the oldest ones that are neither favorite nor in the comparison. Settings, UI state and lots can be exported and imported as JSON; the AI key is not exported. Import accepts only known lot and setting shapes.
 
 ## Decisions
 
@@ -71,7 +69,7 @@ The store keeps at most 300 lots and removes the oldest ones that are neither fa
 - Declarative: permissions and script wiring in `manifest.json`.
 - Module pattern with closures: every file under `lib/` and `content/`.
 - Serialized writes with a promise queue: `emFila` in `lib/storage.js`.
-- Adapters for AI providers: `chamarOpenAI`, `chamarGemini`, `chamarServidor` in `lib/ai.js`.
+- Adapters for AI providers: `chamarOpenAI` and `chamarGemini` in `lib/ai.js`.
 - Fallback chain: `coletarDados` in `content/scrape.js`.
 
 ## Security
@@ -82,9 +80,9 @@ The store keeps at most 300 lots and removes the oldest ones that are neither fa
 - External messages are accepted only from `www.leilometro.com.br` and only answer a ping with the version.
 - The user's API key is stored unencrypted in `chrome.storage.local`. The content scripts do not read it, but that storage area is accessible to them by default, so the separation is by convention.
 - User notes are included in the AI context unless the user turns that off.
-- In the no-key mode, short prompts are sent in the chat site's URL.
-- Backup import checks only the application marker and that lots are a list; fields are not validated.
-- "Delete all lots" keeps the AI settings and the install identifier.
+- In the no-key mode, short prompts are sent in the chat site's URL, except when they carry user notes (`perguntaExterna` in `lib/prompt.js`).
+- Backup import validates lot ids, lot URLs, numeric fields and setting types (`importar` in `lib/storage.js`).
+- "Delete all lots" keeps the AI settings.
 
 ## Operation and cost
 
@@ -96,14 +94,14 @@ The extension runs in the user's browser and is distributed through the Chrome W
 - A single supported site. Supporting another one means a new reader and mapping.
 - A change in the API response shape or in class names breaks reading. The tests use a stored response and will not detect it.
 - `chrome.storage.sync` and `local` quotas bound what can be saved.
-- Tests cover calculation, API mapping and prompts. Storage, UI and live mode have no automated tests.
+- Tests cover calculation, API mapping, prompts, manifest, backup import, AI mode selection and late reminders. UI and live mode have no automated tests.
 
 ## Next milestones
 
 | Milestone | Value to the user | Done when |
 |---|---|---|
-| New store release | No-key AI mode reaches installed users | Version bumped, package uploaded and approved |
+| Submit 1.2.0 to the store | No-key AI mode reaches installed users | Package uploaded and approved |
 | Contract check for the site API | Breakage found before users notice | A scheduled check compares a live response with the fields used |
 | Isolate the AI key | Smaller exposure of the key | Content scripts cannot read it |
-| Tests for storage and import | Backups do not corrupt data | Invalid files are rejected by tests |
+| Tests for live mode | Alerts do not regress | A simulated bid sequence is checked automatically |
 | Second auction site | Works on more lots | Same panel on another site with its own fixture |

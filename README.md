@@ -35,7 +35,7 @@ Website:
 - Live auction mode: follows bids and alerts with sound, notification and tab title.
 - Reminder before a saved lot closes, even with the tab closed.
 - Comparison table with CSV export and a printable report.
-- AI assistant: by default it copies a prompt with the lot data and opens ChatGPT, Gemini or Claude; optionally it calls OpenAI or Gemini with your own API key. A hosted mode is present in the code but disabled in the options page.
+- AI assistant: by default it copies a prompt with the lot data and opens ChatGPT, Gemini or Claude; optionally it calls OpenAI or Gemini with your own API key.
 
 ## Stack
 
@@ -78,10 +78,10 @@ Store listing texts and permission justifications: [docs/CHROME_WEB_STORE.md](do
 | `notifications` | Live auction alerts and reminders |
 | `alarms` | Reminder before a saved lot closes |
 | Host `*.leilo.com.br` | Read the open lot and query the site's API |
-| Optional: `api.openai.com`, `generativelanguage.googleapis.com`, `leilometro-api.onrender.com` | Requested only when the matching AI mode is enabled |
+| Optional: `api.openai.com`, `generativelanguage.googleapis.com` | Requested only when you save your own API key |
 | `externally_connectable` (`www.leilometro.com.br`) | Lets the website check whether the extension is installed |
 
-In the default mode no lot data is sent by the extension to a server run by the project. In the no-key AI mode the prompt goes to the chat site you pick (copied to the clipboard and, when short enough, placed in the URL).
+The extension sends nothing to a server run by the project. In the no-key AI mode the prompt goes to the chat site you pick: it is copied to the clipboard and, on ChatGPT and Claude, short prompts are also placed in the URL, so they reach that site when the tab opens. Prompts that include your notes are never placed in the URL.
 
 ## Layout
 
@@ -96,12 +96,12 @@ In the default mode no lot data is sent by the extension to a server run by the 
 
 ## Status and next steps
 
-Version 1.1.0 is published in the Chrome Web Store (store page updated on October 14, 2026). The no-key AI mode was merged after that date under the same version number, so it needs a version bump and a new upload.
+Version 1.1.0 is published in the Chrome Web Store (store page updated on October 14, 2026). Version 1.2.0 is in this repository and not yet submitted; see [CHANGELOG.md](CHANGELOG.md).
 
 Next:
 
-- Publish a new version with the no-key AI mode.
-- Add tests for storage and DOM fallback.
+- Submit version 1.2.0 to the store.
+- Add tests for the DOM fallback and live mode.
 - Keep the AI key out of reach of content scripts.
 - Support other auction sites.
 

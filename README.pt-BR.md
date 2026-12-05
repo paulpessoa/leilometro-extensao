@@ -33,7 +33,7 @@ Site:
 - Modo Leilão: acompanha os lances e avisa com som, notificação e título da aba.
 - Lembrete antes do encerramento de um lote salvo, mesmo com a aba fechada.
 - Comparador com exportação em CSV e relatório para impressão.
-- Assistente de IA: por padrão copia uma pergunta com os dados do lote e abre o ChatGPT, o Gemini ou o Claude; opcionalmente chama OpenAI ou Gemini com a sua chave. Um modo hospedado existe no código, mas está desativado nas configurações.
+- Assistente de IA: por padrão copia uma pergunta com os dados do lote e abre o ChatGPT, o Gemini ou o Claude; opcionalmente chama OpenAI ou Gemini com a sua chave.
 
 ## Stack
 
@@ -76,10 +76,10 @@ Textos da ficha da loja e justificativas de permissão: [docs/CHROME_WEB_STORE.m
 | `notifications` | Avisos do Modo Leilão e lembretes |
 | `alarms` | Lembrete antes do encerramento de um lote salvo |
 | Host `*.leilo.com.br` | Ler o lote aberto e consultar a API do site |
-| Opcionais: `api.openai.com`, `generativelanguage.googleapis.com`, `leilometro-api.onrender.com` | Pedidas só quando o modo de IA correspondente é ativado |
+| Opcionais: `api.openai.com`, `generativelanguage.googleapis.com` | Pedidas só quando você salva a sua própria chave de API |
 | `externally_connectable` (`www.leilometro.com.br`) | Permite ao site saber se a extensão está instalada |
 
-No modo padrão a extensão não envia dados do lote a nenhum servidor do projeto. No modo de IA sem chave, a pergunta vai para o chat que você escolher (copiada para a área de transferência e, quando é curta, colocada na URL).
+A extensão não envia nada a servidores do projeto. No modo de IA sem chave, a pergunta vai para o chat que você escolher: é copiada para a área de transferência e, no ChatGPT e no Claude, perguntas curtas também vão na URL, ou seja, chegam ao site quando a aba abre. Perguntas com as suas anotações nunca vão na URL.
 
 ## Estrutura
 
@@ -94,12 +94,12 @@ No modo padrão a extensão não envia dados do lote a nenhum servidor do projet
 
 ## Estado e próximos passos
 
-A versão 1.1.0 está publicada na Chrome Web Store (página da loja atualizada em 14/10/2026). O modo de IA sem chave entrou depois dessa data com o mesmo número de versão, então precisa de nova versão e novo envio.
+A versão 1.1.0 está publicada na Chrome Web Store (página da loja atualizada em 14/10/2026). A versão 1.2.0 está neste repositório e ainda não foi enviada; veja o [CHANGELOG.md](CHANGELOG.md).
 
 Próximos passos:
 
-- Publicar nova versão com o modo de IA sem chave.
-- Testar armazenamento e leitura pelo DOM.
+- Enviar a versão 1.2.0 para a loja.
+- Testar a leitura pelo DOM e o Modo Leilão.
 - Tirar a chave de IA do alcance dos content scripts.
 - Suportar outros leiloeiros.
 
