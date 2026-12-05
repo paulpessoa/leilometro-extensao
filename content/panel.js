@@ -67,13 +67,13 @@
     return `
       <div class="li-score-ring" style="background:${ring}">
         <div class="li-score-inner">
-          <span class="li-score-num">${calc.score ?? "—"}</span>
+          <span class="li-score-num">${calc.score ?? "-"}</span>
           <span class="li-score-label">SCORE</span>
         </div>
       </div>
       <div class="li-oport-badge" style="color:${info.color}; border-color:${info.color}40; background:${info.color}12">
         ${semFipe ? "SEM FIPE <strong>INFORME A FIPE</strong>" : `OPORTUNIDADE <strong>${info.label}</strong>`}
-        ${risco ? '<span class="li-badge-risco">⚠️ com sinais de risco — veja abaixo</span>' : ""}
+        ${risco ? '<span class="li-badge-risco">⚠️ com sinais de risco, veja abaixo</span>' : ""}
       </div>`
   }
 
@@ -118,7 +118,7 @@
     return `
       <div class="li-item li-item-full">
         <span class="li-item-label">Lance atual</span>
-        <span class="li-item-value li-lance ${!c.lance ? "li-not-found" : ""}">${c.lance ? BRL(c.lance) : "Lance não detectado — clique em ↻"}</span>
+        <span class="li-item-value li-lance ${!c.lance ? "li-not-found" : ""}">${c.lance ? BRL(c.lance) : "Lance não detectado. Clique em ↻"}</span>
         ${metaLance ? `<span class="li-hint">${metaLance}</span>` : ""}
       </div>
       <div class="li-item">
@@ -149,7 +149,7 @@
       (FIPE ${BRL0(p.fipe)} × ${PCT(1 - p.margem)} − taxas ${BRL0(p.taxasLeilao)} − custos ${BRL0(c.custosPos)}) ÷ (1 + comissão ${PCT(p.comissaoPct, 1)})`
     const lancesTxt =
       c.lance == null
-        ? "—"
+        ? "-"
         : c.folga < 0
           ? `🚨 ${BRL0(-c.folga)} acima do ${c.tetoUsuario ? "seu teto" : "limite"}`
           : c.lancesRestantes === 0
@@ -180,11 +180,11 @@
     return `
       <div class="li-item">
         <span class="li-item-label">Média anual</span>
-        <span class="li-item-value">${s.kmAno ? `${NUM(s.kmAno)} km` : "—"}</span>
+        <span class="li-item-value">${s.kmAno ? `${NUM(s.kmAno)} km` : "-"}</span>
       </div>
       <div class="li-item">
         <span class="li-item-label">Média mensal</span>
-        <span class="li-item-value">${s.kmMes ? `${NUM(s.kmMes)} km` : "—"}</span>
+        <span class="li-item-value">${s.kmMes ? `${NUM(s.kmMes)} km` : "-"}</span>
       </div>
       <div class="li-item li-item-full">
         <span class="li-item-label">Classificação de uso ${tooltip(`KM total ÷ idade do veículo (${esc(s.idadeVeiculo || "?")} anos). Ajuda a identificar frota, aplicativo ou uso particular.`, "❓")}</span>
@@ -212,9 +212,9 @@
         <button type="button" class="li-cb-live ${rastreando ? "li-on" : ""}" data-live-acao="toggle"
           title="${rastreando ? "Parar rastreio" : "Ativar rastreio e alertas"}" aria-label="${rastreando ? "Parar rastreio" : "Ativar rastreio"}">${rastreando ? '<span class="li-rec">●</span>' : "🔔"}</button>
         <span><small>Lance</small><b>${BRL0(c.lance)}</b></span>
-        <span><small>${c.tetoUsuario ? "Teto" : "Limite"}</small><b>${c.teto ? BRL0(c.teto) : "—"}</b></span>
-        <span><small>Lances</small><b>${c.lancesRestantes ?? "—"}</b></span>
-        <span><small>Score</small><b>${c.score ?? "—"}</b></span>
+        <span><small>${c.tetoUsuario ? "Teto" : "Limite"}</small><b>${c.teto ? BRL0(c.teto) : "-"}</b></span>
+        <span><small>Lances</small><b>${c.lancesRestantes ?? "-"}</b></span>
+        <span><small>Score</small><b>${c.score ?? "-"}</b></span>
       </div>`
   }
 
@@ -238,7 +238,7 @@
     }
     const teto = el.querySelector("#lm-teto-input")
     if (teto && document.activeElement !== teto) {
-      teto.placeholder = estado.analise.calc.precoLimite > 0 ? Math.round(estado.analise.calc.precoLimite) : "—"
+      teto.placeholder = estado.analise.calc.precoLimite > 0 ? Math.round(estado.analise.calc.precoLimite) : "-"
     }
     atualizarTicks()
     LM.live?.atualizar?.()
@@ -298,7 +298,7 @@
         "Vídeo",
         s.temVideo
           ? `🎥 Disponível${s.videoUrl && /^https:\/\//i.test(s.videoUrl) ? ` · <a class="li-link" href="${esc(s.videoUrl)}" target="_blank" rel="noopener">assistir ↗</a>` : ""}`
-          : '<span style="color:#f85149">⚠️ Sem vídeo — possível veículo que não liga/não anda</span>'
+          : '<span style="color:#f85149">⚠️ Sem vídeo: possível veículo que não liga/não anda</span>'
       ],
       s.combustivel && ["Combustível", esc(s.combustivel)]
     ]
@@ -372,7 +372,7 @@
           <div class="li-margem-edit-box li-teto-box">
             <span class="li-item-label">Meu teto (quanto topo pagar) ${tooltip("Opcional. Se vazio, o teto é o preço limite calculado. Os alertas do Modo Leilão usam este valor.")}</span>
             <input id="lm-teto-input" class="li-fipe-input" type="number" min="0" step="100"
-              placeholder="${estado.analise.calc.precoLimite > 0 ? Math.round(estado.analise.calc.precoLimite) : "—"}" value="${valor(u.tetoLance)}"/>
+              placeholder="${estado.analise.calc.precoLimite > 0 ? Math.round(estado.analise.calc.precoLimite) : "-"}" value="${valor(u.tetoLance)}"/>
           </div>
           <div class="li-grid" data-frag="resultado"></div>`
         )}
@@ -444,7 +444,7 @@
             <button type="button" class="li-btn-settings" data-acao="relatorio">📄 Relatório</button>
             <button type="button" class="li-btn-reset" data-acao="limpar" title="Apagar dados salvos deste lote" aria-label="Apagar dados salvos deste lote">🗑️</button>
           </div>
-          <span class="li-scrape-note">Fonte: ${esc(s.fonte || "—")} · v${esc(LM.util.versao())} · <button type="button" class="li-link-btn" data-acao="config">configurações</button></span>
+          <span class="li-scrape-note">Fonte: ${esc(s.fonte || "-")} · v${esc(LM.util.versao())} · <button type="button" class="li-link-btn" data-acao="config">configurações</button></span>
         </div>
       </div>
       <div id="lm-ai-root"></div>`
@@ -452,11 +452,12 @@
 
   async function renderizar() {
     if (estado.fechado || !estado.analise) return
+    // Lê o storage antes de remover o painel: sem espera no meio, duas montagens não se duplicam
+    const lotes = await LM.storage.listLots()
+    if (estado.fechado || !estado.analise) return
     const existente = document.getElementById("leilometro-panel")
     const scroll = existente?.querySelector(".li-body")?.scrollTop || 0
     existente?.remove()
-
-    const lotes = await LM.storage.listLots()
     estado.compararTotal = lotes.filter((l) => l.comparar).length
 
     const panel = document.createElement("div")
@@ -512,9 +513,9 @@
     const [lot, snapshot] = await Promise.all([LM.storage.getLot(id), LM.scrape.coletarDados(id, { forcar })])
     if (id !== estado.loteId) return
     estado.lot = lot
-    estado.snapshot = snapshot
+    estado.snapshot = LM.calc.mesclarSnapshot(lot?.snapshot, snapshot)
     if (lot) {
-      estado.lot = await LM.storage.saveLot(id, { snapshot, url: LM.scrape.urlDoLote() })
+      estado.lot = await LM.storage.saveLot(id, { snapshot: estado.snapshot, url: LM.scrape.urlDoLote() })
     }
     recalcular()
     await renderizar()
@@ -565,6 +566,7 @@
 
   // ─── PERSISTÊNCIA DAS EDIÇÕES ──────────────────────────────────────────────
   async function salvar(patch = {}) {
+    if (!estado.loteId) return null
     const lot = await LM.storage.saveLot(estado.loteId, {
       snapshot: estado.snapshot,
       url: LM.scrape.urlDoLote(),
@@ -688,11 +690,20 @@
     }
 
     let notasTimer
-    panel.querySelector("#lm-notas")?.addEventListener("input", (e) => {
+    const loteDoPainel = estado.loteId
+    const gravarNotas = (texto) => {
+      clearTimeout(notasTimer)
+      // Se o usuário já trocou de lote, grava no lote em que a nota foi digitada
+      if (estado.loteId === loteDoPainel) salvarUser({ notas: texto })
+      else LM.storage.saveLot(loteDoPainel, { user: { notas: texto } })
+    }
+    const campoNotas = panel.querySelector("#lm-notas")
+    campoNotas?.addEventListener("input", (e) => {
       clearTimeout(notasTimer)
       const texto = e.target.value
-      notasTimer = setTimeout(() => salvarUser({ notas: texto }), 700)
+      notasTimer = setTimeout(() => gravarNotas(texto), 700)
     })
+    campoNotas?.addEventListener("change", (e) => gravarNotas(e.target.value))
 
     // Teclas digitadas no painel não devem acionar atalhos do site
     panel.addEventListener("keydown", (e) => e.stopPropagation())

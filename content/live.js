@@ -106,7 +106,7 @@
     return `
       <div class="li-grid li-mt">
         <div class="li-item"><span class="li-item-label">Ritmo (5 min)</span><span class="li-item-value">${ritmo.toFixed(1).replace(".", ",")} /min</span></div>
-        <div class="li-item"><span class="li-item-label">Lances no site</span><span class="li-item-value">${s.qtdLances ?? "—"}</span></div>
+        <div class="li-item"><span class="li-item-label">Lances no site</span><span class="li-item-value">${s.qtdLances ?? "-"}</span></div>
       </div>
       ${sparkline(hist, c.teto)}`
   }
@@ -384,7 +384,7 @@
     checar(
       "faltam",
       r.faltam && c.teto != null && lance <= c.teto && c.lancesRestantes != null && c.lancesRestantes <= (cfg.alertaFaltamLances || 3),
-      () => disparar("apito", `Faltam ${c.lancesRestantes} lance${c.lancesRestantes === 1 ? "" : "s"} para o ${nomeTeto} (${BRL0(lance)})`)
+      () => disparar("apito", `${c.lancesRestantes === 1 ? "Falta 1 lance" : `Faltam ${c.lancesRestantes} lances`} para o ${nomeTeto} (${BRL0(lance)})`)
     )
     for (const al of lotLive().alertas) {
       checar(`v:${al.valor}`, lance >= al.valor, () => disparar("apito", `Lance chegou em ${BRL0(lance)} (alerta ${BRL0(al.valor)})`))
@@ -419,14 +419,14 @@
     }
 
     if (live.tituloOriginal == null) live.tituloOriginal = document.title
-    document.title = `🔔 ${titulo} — ${live.tituloOriginal}`
+    document.title = `🔔 ${titulo} | ${live.tituloOriginal}`
     if (!document.hidden) setTimeout(restaurarTitulo, 8000)
 
     if (cfg.notificacoes) {
       try {
         LM.util.enviar({
           type: "notify",
-          title: padrao === "critico" ? "⛔ Leilômetro — passou do teto" : "🔔 Leilômetro",
+          title: padrao === "critico" ? "⛔ Leilômetro: passou do teto" : "🔔 Leilômetro",
           message: `${titulo}\n${panel().analise?.snapshot?.modelo || ""}`
         })
       } catch {}

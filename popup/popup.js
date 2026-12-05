@@ -56,7 +56,7 @@
           .join(" · ")
         return `
         <div class="lot-item">
-          <div class="lot-score" style="background:${c.score != null ? info.color : "#30363d"}" title="Score ${c.score ?? "—"}">${c.score ?? "—"}</div>
+          <div class="lot-score" style="background:${c.score != null ? info.color : "#30363d"}" title="Score ${c.score ?? "-"}">${c.score ?? "-"}</div>
           <div class="lot-info" data-abrir="${esc(lot.url || "")}" title="${esc(s.modelo)}">
             <span class="lot-modelo">${esc(s.modelo || "Veículo")}</span>
             <span class="lot-meta">${meta}</span>

@@ -1,6 +1,7 @@
 /**
  * Leilômetro — balão do assistente de IA no painel
- * As perguntas vão para o service worker (mensagem "ai.ask"); este script nunca vê a chave.
+ * No modo com chave, as perguntas vão para o service worker (mensagem "ai.ask"),
+ * que é quem usa a chave.
  */
 ;(function () {
   "use strict"
@@ -88,7 +89,8 @@
           <button type="button" class="li-x" data-ai-acao="fechar" aria-label="Fechar">×</button>
         </div>
         <div class="li-ai-msgs">
-          ${msgs.length ? msgs.map(htmlMensagem).join("") : '<div class="li-ai-msg li-ai-bot">Escolha uma pergunta. Eu copio os números deste lote e abro o chat de IA em outra aba. Lá, é só colar (Ctrl+V) se o texto não aparecer sozinho.</div>'}
+          ${s.semPermissao ? '<div class="li-ai-msg li-ai-erro">⚠️ Sua chave está salva, mas falta autorizar o provedor. Enquanto isso uso o modo sem chave. <button type="button" class="li-link-btn" data-ai-acao="config">abrir configurações</button></div>' : ""}
+          ${msgs.length ? msgs.map(htmlMensagem).join("") : '<div class="li-ai-msg li-ai-bot">Escolha uma pergunta. Eu copio os dados deste lote e abro o chat de IA em outra aba. Se o texto não aparecer lá, cole com Ctrl+V e envie.</div>'}
         </div>
         <div class="li-ai-chips">
           ${CHIPS.filter(([t]) => t !== "relatorio").map(([t, r]) => `<button type="button" class="li-ai-chip" data-ai-acao="externo" data-tarefa="${t}">${r}</button>`).join("")}
@@ -97,7 +99,7 @@
           <textarea id="lm-ai-input" rows="2" placeholder="Pergunte sobre este lote..."></textarea>
           <button type="submit" aria-label="Enviar">➤</button>
         </form>
-        <p class="li-hint" style="margin:6px 10px">Quer a resposta aqui no painel? <button type="button" class="li-link-btn" data-ai-acao="config">Ativar IA do Leilômetro ou chave própria</button></p>
+        <p class="li-hint" style="margin:6px 10px">Quer a resposta aqui no painel? <button type="button" class="li-link-btn" data-ai-acao="config">Usar minha chave da OpenAI ou do Gemini</button></p>
       </div>`
   }
 
@@ -105,15 +107,11 @@
     const s = st.status
     if (s?.externo) return htmlExterno()
     if (!s?.configurado) {
+      // sem resposta do service worker (extensão recarregada ou atualizada)
       return `
         <div class="li-ai-drawer" role="dialog" aria-label="Assistente de IA">
           <div class="li-ai-head"><b>🤖 Assistente de IA</b><button type="button" class="li-x" data-ai-acao="fechar" aria-label="Fechar">×</button></div>
-          <div class="li-ai-vazio">
-            <p><b>${s?.semPermissao ? "Falta autorizar o acesso ao provedor." : "Conecte sua chave da OpenAI ou do Gemini."}</b></p>
-            <p>Com ela você pergunta se o lote vale a pena, pede riscos, teto sugerido, checklist de vistoria, comparação com seus lotes salvos e um parecer para o relatório.</p>
-            <p class="li-hint">A chave fica só neste navegador e as consultas são cobradas na sua conta do provedor.</p>
-            <button type="button" class="li-live-btn" data-ai-acao="config">Configurar IA</button>
-          </div>
+          <div class="li-ai-vazio"><p><b>Não consegui falar com a extensão.</b></p><p>Recarregue a página e tente de novo.</p></div>
         </div>`
     }
     const msgs = conversa()
@@ -208,7 +206,7 @@
     })
     panelEl.addEventListener("change", async (e) => {
       if (e.target?.id !== "lm-ai-destino") return
-      await LM.storage.setAi({ destino: e.target.value })
+      LM.util.enviar({ type: "ai.destino", destino: e.target.value })
       if (st.status) st.status.destino = e.target.value
     })
     renderizar()
@@ -219,18 +217,36 @@
   async function perguntarExterno(tarefa, texto = "") {
     const destino = st.status?.destino || "chatgpt"
     const nome = LM.prompt.DESTINOS[destino]?.nome || "chat de IA"
-    const pergunta = LM.prompt.promptExterno(tarefa, await montarContexto(tarefa), texto)
-    // Copia antes de qualquer outra espera: o navegador exige o gesto do usuário
-    const copiou = await LM.prompt.copiar(pergunta)
-    LM.util.enviar({ type: "openUrl", url: LM.prompt.urlDestino(destino, pergunta) })
+    // Relê as preferências: o usuário pode ter desligado o envio das anotações em outra aba
+    await atualizarStatus()
+    if (st.status) st.status.destino = destino
+    const contexto = await montarContexto(tarefa)
+    if (tarefa === "comparar" && !contexto.outrosLotes?.length) return avisarSemComparacao(tarefa)
+    const p = LM.prompt.perguntaExterna(destino, tarefa, contexto, texto)
+    // Copia antes de abrir a aba: o navegador exige foco e o gesto do usuário
+    const copiou = await LM.prompt.copiar(p.texto)
+    LM.util.enviar({ type: "openUrl", url: p.url })
     const msgs = conversa()
     msgs.push({ role: "user", content: tarefa === "livre" ? texto : ROTULO[tarefa] })
     msgs.push({
       role: "assistant",
       content: copiou
-        ? `✓ Pergunta copiada e ${nome} aberto em outra aba. Se o texto não aparecer lá, cole com **Ctrl+V** e envie.`
-        : `Abri o ${nome}, mas não consegui copiar a pergunta. Tente de novo ou use a IA do Leilômetro.`,
+        ? p.preenchida
+          ? `✓ Abri o ${nome} com a pergunta preenchida (e copiada). Confira e envie.`
+          : `✓ Pergunta copiada e ${nome} aberto em outra aba. Cole com **Ctrl+V** e envie.`
+        : `Abri o ${nome}, mas não consegui copiar a pergunta. Tente de novo.`,
       modelo: "sem chave"
+    })
+    renderizar()
+  }
+
+  function avisarSemComparacao(tarefa) {
+    const msgs = conversa()
+    msgs.push({ role: "user", content: ROTULO[tarefa] })
+    msgs.push({
+      role: "assistant",
+      content: "Ainda não há outro lote salvo para comparar. Abra outro lote e clique em **➕ Comparar**.",
+      modelo: "Leilômetro"
     })
     renderizar()
   }
@@ -241,6 +257,7 @@
     const loteId = painel().loteId
     const msgs = conversa()
     const contexto = await montarContexto(tarefa)
+    if (tarefa === "comparar" && !contexto.outrosLotes?.length) return avisarSemComparacao(tarefa)
     const chaveCache = tarefa !== "livre" ? hash(tarefa + JSON.stringify(contexto)) : null
 
     msgs.push({ role: "user", content: tarefa === "livre" ? texto : ROTULO[tarefa] })

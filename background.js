@@ -50,6 +50,11 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       if (LM.prompt.destinoPermitido(msg.url)) chrome.tabs.create({ url: msg.url })
       return false
 
+    // O content script troca o chat preferido sem precisar ler o registro que guarda a chave
+    case "ai.destino":
+      if (LM.prompt.DESTINOS[msg.destino]) LM.storage.setAi({ destino: msg.destino })
+      return false
+
     case "ai.status":
       LM.ai.status().then(sendResponse, (e) => sendResponse({ configurado: false, erro: e.message }))
       return true
@@ -102,6 +107,7 @@ chrome.notifications.onClicked.addListener(async (id) => {
 
 // ─── LEMBRETES DOS LOTES MARCADOS (★) ────────────────────────────────────────
 const PREFIXO_LEMBRETE = "lembrete|"
+const ATRASO_TOLERADO_MS = 2 * 60000
 
 async function reagendarLembretes() {
   const cfg = await LM.storage.getConfig()
@@ -147,6 +153,8 @@ chrome.alarms.onAlarm.addListener(async (alarme) => {
   } catch {}
   const falta = (snap.dataFim || 0) - Date.now()
   if (minutos && falta > (minutos + 1) * 60000) return // foi adiado: o reagendamento cuida
+  // Alarme atrasado (navegador fechado na hora): lote já encerrado não gera aviso
+  if (snap.dataFim && falta < -ATRASO_TOLERADO_MS) return
 
   const { calc } = LM.calc.analisar(snap, lot.user || {}, cfg)
   const quando = falta > 0 ? `encerra em ${Math.max(1, Math.round(falta / 60000))} min` : "está encerrando"

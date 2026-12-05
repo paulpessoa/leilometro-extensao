@@ -52,7 +52,7 @@
         valor = tipo === "pct" ? n / 100 : tipo === "vol" ? n / 100 : n
       }
       await LM.storage.setConfig({ [el.dataset.cfg]: valor })
-      mostrar($("#msgSalvo"), "✓ Salvo — os painéis abertos já usam o novo valor")
+      mostrar($("#msgSalvo"), "✓ Salvo. Os painéis abertos já usam o novo valor")
     })
   )
 
@@ -154,7 +154,7 @@
       const r = await LM.ai.testar({ provedor, chave, modelo })
       $("#listaModelos").innerHTML = r.modelos.map((m) => `<option value="${LM.util.esc(m)}"></option>`).join("")
       const naLista = r.modelos.includes(modelo)
-      $("#dicaModelo").textContent = `${r.modelos.length} modelos disponíveis na sua conta — clique no campo para ver a lista.`
+      $("#dicaModelo").textContent = `${r.modelos.length} modelos disponíveis na sua conta. Clique no campo para ver a lista.`
       mostrar(
         $("#msgIa"),
         `✓ Conexão OK com ${PROV[provedor].nome} usando "${modelo}".${naLista ? "" : " (Esse nome não apareceu na lista da conta, mas respondeu.)"} Não esqueça de salvar.`,
@@ -187,20 +187,16 @@
   function atualizarModoUi() {
     const m = modoSelecionado()
     $("#modo-externo").hidden = m !== "externo"
-    $("#modo-leilometro").hidden = m !== "leilometro"
     $("#modo-chave").hidden = m !== "chave"
   }
 
   async function carregarModo() {
     const ai = await LM.storage.getAi()
-    const modo = ai.modo || (ai.chave ? "chave" : "externo")
+    const modo = LM.ai.modoEfetivo(ai)
     const radio = document.querySelector(`input[name="modo"][value="${modo}"]`)
     if (radio) radio.checked = true
     $("#destino").value = LM.prompt.DESTINOS[ai.destino] ? ai.destino : "chatgpt"
     atualizarModoUi()
-    if (modo === "leilometro" && !(await chrome.permissions.contains({ origins: [LM.ai.SERVIDOR.origem] }))) {
-      mostrar($("#msgServidor"), "Falta autorizar o acesso. Clique no botão acima.", "erro")
-    }
   }
 
   $$('input[name="modo"]').forEach((r) =>
@@ -210,16 +206,6 @@
     })
   )
   $("#destino").addEventListener("change", (e) => LM.storage.setAi({ destino: e.target.value }))
-
-  // chrome.permissions.request precisa ser a primeira coisa no clique (gesto do usuário)
-  $("#autorizarServidor").addEventListener("click", async () => {
-    let ok = false
-    try {
-      ok = await chrome.permissions.request({ origins: [LM.ai.SERVIDOR.origem] })
-    } catch {}
-    if (ok) await LM.storage.setAi({ modo: "leilometro" })
-    mostrar($("#msgServidor"), ok ? "✓ IA do Leilômetro autorizada." : "Acesso não autorizado. Sem ele esse modo não funciona.", ok ? "ok" : "erro")
-  })
 
   // Salvar a chave passa a ativar o modo "chave"; apagar volta para o modo sem chave
   carregarModo()
