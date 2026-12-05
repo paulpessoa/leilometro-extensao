@@ -1,0 +1,112 @@
+# Leilômetro, extensão para Chrome
+
+[English](README.md)
+
+Extensão Chrome (Manifest V3) para quem dá lances em leilões de veículos no Brasil. Na página de um lote do [leilo.com.br](https://leilo.com.br) ela mostra quanto custa arrematar, o maior lance que ainda mantém a margem desejada, a quilometragem por ano e sinais de atenção, e pode acompanhar o pregão com som e notificação.
+
+- Chrome Web Store: [instalar](https://chromewebstore.google.com/detail/oifmcimfbbbjenddghinhddmmihfolpi/)
+- Site: [leilometro.com.br](https://leilometro.com.br)
+- Notas de arquitetura (em inglês): [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md)
+
+## Capturas
+
+Páginas da extensão carregada a partir deste repositório, preenchidas com a amostra dos testes e um segundo veículo fictício:
+
+![Comparador](docs/screenshots/extension-compare.png)
+
+| Relatório | Popup |
+|---|---|
+| ![Relatório](docs/screenshots/extension-report.png) | ![Popup](docs/screenshots/extension-popup.png) |
+
+Site:
+
+| Desktop | Celular |
+|---|---|
+| ![Site no desktop](docs/screenshots/site-desktop.png) | <img src="docs/screenshots/site-mobile.png" alt="Site no celular" width="260"> |
+
+## O que faz
+
+- Custo no leilão: lance, comissão e taxas do lote, lidos da API pública do site.
+- Preço limite: o maior lance que ainda deixa a margem desejada depois de comissão, taxas, conserto, documentação e IPVA.
+- Teto pessoal opcional, score de oportunidade (0 a 100) e classificação de KM por ano.
+- Sinais de atenção: lote sem vídeo, sem chave, sem laudo cautelar, laudo reprovado ou com observações.
+- Modo Leilão: acompanha os lances e avisa com som, notificação e título da aba.
+- Lembrete antes do encerramento de um lote salvo, mesmo com a aba fechada.
+- Comparador com exportação em CSV e relatório para impressão.
+- Assistente de IA: por padrão copia uma pergunta com os dados do lote e abre o ChatGPT, o Gemini ou o Claude; opcionalmente chama OpenAI ou Gemini com a sua chave. Um modo hospedado existe no código, mas está desativado nas configurações.
+
+## Stack
+
+JavaScript puro, sem build e sem dependências npm, Chrome Manifest V3, `chrome.storage`, `chrome.alarms`, Web Audio, testes com `node:test`, GitHub Actions.
+
+## Como rodar
+
+1. Clone o repositório.
+2. Abra `chrome://extensions/` e ative o Modo do desenvolvedor.
+3. Clique em "Carregar sem compactação" e selecione a pasta.
+4. Desative a versão da loja, se instalada, para não haver dois painéis.
+5. Abra um lote, como `https://leilo.com.br/lote/<id>/`. `Ctrl+Shift+L` abre e fecha o painel.
+
+Testes (Node 22, como na CI):
+
+```bash
+node --test "tests/*.test.js"
+```
+
+Para simular um lance no Modo Leilão sem pregão real, com o rastreio ligado, rode no console da página do lote:
+
+```js
+localStorage.setItem("lm_debug", "1")
+document.dispatchEvent(new CustomEvent("leilometro:simular", { detail: 40000 }))
+```
+
+Empacotar para a Chrome Web Store (gera `dist/leilometro-<versão>.zip`):
+
+```bash
+node scripts/empacotar.mjs
+```
+
+Textos da ficha da loja e justificativas de permissão: [docs/CHROME_WEB_STORE.md](docs/CHROME_WEB_STORE.md).
+
+## Permissões e privacidade
+
+| Permissão | Para que serve |
+|---|---|
+| `storage` | Lotes, anotações e configurações, guardados no navegador |
+| `notifications` | Avisos do Modo Leilão e lembretes |
+| `alarms` | Lembrete antes do encerramento de um lote salvo |
+| Host `*.leilo.com.br` | Ler o lote aberto e consultar a API do site |
+| Opcionais: `api.openai.com`, `generativelanguage.googleapis.com`, `leilometro-api.onrender.com` | Pedidas só quando o modo de IA correspondente é ativado |
+| `externally_connectable` (`www.leilometro.com.br`) | Permite ao site saber se a extensão está instalada |
+
+No modo padrão a extensão não envia dados do lote a nenhum servidor do projeto. No modo de IA sem chave, a pergunta vai para o chat que você escolher (copiada para a área de transferência e, quando é curta, colocada na URL).
+
+## Estrutura
+
+| Caminho | Conteúdo |
+|---|---|
+| `manifest.json`, `background.js` | Manifest e service worker |
+| `lib/` | Regras de cálculo, leitura da API do site, armazenamento, prompts, adaptadores de IA |
+| `content/` | Painel injetado na página do lote, Modo Leilão, assistente |
+| `popup/`, `options/`, `compare/`, `report/`, `welcome/` | Páginas da extensão |
+| `tests/` | Testes unitários |
+| `docs/amostra-api-lote.json` | Resposta da API usada nos testes, com dados de empresa e contato substituídos |
+
+## Estado e próximos passos
+
+A versão 1.1.0 está publicada na Chrome Web Store (página da loja atualizada em 14/10/2026). O modo de IA sem chave entrou depois dessa data com o mesmo número de versão, então precisa de nova versão e novo envio.
+
+Próximos passos:
+
+- Publicar nova versão com o modo de IA sem chave.
+- Testar armazenamento e leitura pelo DOM.
+- Tirar a chave de IA do alcance dos content scripts.
+- Suportar outros leiloeiros.
+
+O único site suportado é o leilo.com.br. A leitura pelo DOM em `content/scrape.js` depende de classes que mudam quando o site é redesenhado. A extensão é apoio à decisão: leia o edital e vistorie o veículo.
+
+## Licença
+
+Ainda sem arquivo de licença. O projeto é para uso pessoal e profissional de arrematantes.
+
+Autor: [Paul Pessoa](https://github.com/paulpessoa)
