@@ -1,12 +1,12 @@
-# Leilômetro, extensão para Chrome
+[English](README.md) | **Português**
 
-[English](README.md)
+# Leilômetro, extensão para Chrome
 
 Extensão Chrome (Manifest V3) para quem dá lances em leilões de veículos no Brasil. Na página de um lote do [leilo.com.br](https://leilo.com.br) ela mostra quanto custa arrematar, o maior lance que ainda mantém a margem desejada, a quilometragem por ano e sinais de atenção, e pode acompanhar o pregão com som e notificação.
 
 - Chrome Web Store: [instalar](https://chromewebstore.google.com/detail/oifmcimfbbbjenddghinhddmmihfolpi/)
 - Site: [leilometro.com.br](https://leilometro.com.br)
-- Notas de arquitetura (em inglês): [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md)
+- Documentação: [Notas de arquitetura (EN)](docs/SYSTEM_DESIGN.md) · [Arquitetura](docs/architecture.pt-BR.md) · [Design system](docs/design-system.pt-BR.md) · [Changelog](CHANGELOG.md)
 
 ## Capturas
 
@@ -38,6 +38,22 @@ Site:
 ## Stack
 
 JavaScript puro, sem build e sem dependências npm, Chrome Manifest V3, `chrome.storage`, `chrome.alarms`, Web Audio, testes com `node:test`, GitHub Actions.
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+  Site["leilo.com.br (página do lote)"] --> CS["Content scripts (painel, Modo Leilão, assistente)"]
+  CS -->|"busca o lote"| API["api.leilo.com.br"]
+  CS -->|"runtime.sendMessage"| SW["Service worker (background.js)"]
+  CS <-->|"lê / grava"| ST[("chrome.storage")]
+  Pages["Popup, Opções, Comparador, Relatório"] <-->|"lê / grava"| ST
+  ST -->|"storage.onChanged"| SW
+  SW --> Chrome["Badge, notificações, alarmes"]
+  SW -->|"opcional"| AI["OpenAI / Gemini"]
+```
+
+Diagramas completos (componentes, fluxos de usuário, sequência de mensagens, modelo de armazenamento, máquina de estados do Modo Leilão) em [docs/architecture.pt-BR.md](docs/architecture.pt-BR.md) e notas de arquitetura (em inglês) em [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md).
 
 ## Como rodar
 

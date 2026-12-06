@@ -1,12 +1,12 @@
-# Leilômetro, Chrome extension
+**English** | [Português](README.pt-BR.md)
 
-[Português](README.pt-BR.md)
+# Leilômetro, Chrome extension
 
 Chrome extension (Manifest V3) for people who bid on vehicle auctions in Brazil. On a lot page of [leilo.com.br](https://leilo.com.br) it shows the total cost of winning the lot, the highest bid that still keeps the margin you want, mileage per year and warning signs, and it can follow live bidding with sound and system notifications.
 
 - Chrome Web Store: [install](https://chromewebstore.google.com/detail/oifmcimfbbbjenddghinhddmmihfolpi/)
 - Website: [leilometro.com.br](https://leilometro.com.br)
-- Design notes: [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md)
+- Documentation: [System design](docs/SYSTEM_DESIGN.md) · [Architecture](docs/architecture.md) · [Design system](docs/design-system.md) · [Changelog](CHANGELOG.md)
 
 The interface is in Brazilian Portuguese.
 
@@ -40,6 +40,22 @@ Website:
 ## Stack
 
 Plain JavaScript without a build step or npm dependencies, Chrome Manifest V3, `chrome.storage`, `chrome.alarms`, Web Audio, tests with `node:test`, GitHub Actions.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Site["leilo.com.br (lot page)"] --> CS["Content scripts (panel, Auction Mode, assistant)"]
+  CS -->|"fetch lot"| API["api.leilo.com.br"]
+  CS -->|"runtime.sendMessage"| SW["Service worker (background.js)"]
+  CS <-->|"read / write"| ST[("chrome.storage")]
+  Pages["Popup, Options, Compare, Report"] <-->|"read / write"| ST
+  ST -->|"storage.onChanged"| SW
+  SW --> Chrome["Badge, notifications, alarms"]
+  SW -->|"optional"| AI["OpenAI / Gemini"]
+```
+
+Full diagrams (components, user flows, message sequence, storage model, Auction Mode state machine) in [docs/architecture.md](docs/architecture.md) and design notes in [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md).
 
 ## Run it
 
