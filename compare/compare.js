@@ -10,9 +10,9 @@
   // melhor: "max" | "min" | null (sem destaque)
   const LINHAS = [
     { secao: "Veículo" },
-    { rotulo: "Ano", v: (a) => a.snapshot.ano, fmt: (v) => v ?? "—", melhor: "max" },
-    { rotulo: "KM", v: (a) => a.snapshot.km, fmt: (v) => (v ? NUM(v) : "—"), melhor: "min" },
-    { rotulo: "KM/ano", v: (a) => a.snapshot.kmAno, fmt: (v) => (v ? NUM(v) : "—"), melhor: "min" },
+    { rotulo: "Ano", v: (a) => a.snapshot.ano, fmt: (v) => v ?? "-", melhor: "max" },
+    { rotulo: "KM", v: (a) => a.snapshot.km, fmt: (v) => (v ? NUM(v) : "-"), melhor: "min" },
+    { rotulo: "KM/ano", v: (a) => a.snapshot.kmAno, fmt: (v) => (v ? NUM(v) : "-"), melhor: "min" },
     { rotulo: "Uso estimado", v: (a) => LM.calc.classifyKmAno(a.snapshot.kmAno).curto, texto: true },
     { rotulo: "Combustível", v: (a) => a.snapshot.combustivel, texto: true },
     { rotulo: "Origem", v: (a) => a.snapshot.tipoRetomada, texto: true },
@@ -21,7 +21,7 @@
     {
       rotulo: "Vídeo",
       v: (a) => (a.snapshot.temVideo == null ? null : a.snapshot.temVideo ? "Sim" : "Não"),
-      fmt: (v) => (v === "Não" ? '<span style="color:#f87171">⚠️ Não</span>' : esc(v ?? "—")),
+      fmt: (v) => (v === "Não" ? '<span style="color:#f87171">⚠️ Não</span>' : esc(v ?? "-")),
       texto: true
     },
     {
@@ -38,8 +38,8 @@
       fmt: (v, a) => `${BRL0(v)}${a.snapshot.lidoEm ? `<br/><small class="muted">lido ${tempoRelativo(a.snapshot.lidoEm)}</small>` : ""}`,
       csv: (v) => v
     },
-    { rotulo: "Lances no site", v: (a) => a.snapshot.qtdLances, fmt: (v) => v ?? "—" },
-    { rotulo: "Encerramento previsto", v: (a) => a.snapshot.dataFim, fmt: (v) => (v ? tsStr(v) : "—"), texto: true, csv: (v) => (v ? tsStr(v) : "") },
+    { rotulo: "Lances no site", v: (a) => a.snapshot.qtdLances, fmt: (v) => v ?? "-" },
+    { rotulo: "Encerramento previsto", v: (a) => a.snapshot.dataFim, fmt: (v) => (v ? tsStr(v) : "-"), texto: true, csv: (v) => (v ? tsStr(v) : "") },
     { rotulo: "Comissão", v: (a) => a.params.comissaoPct, fmt: (v) => PCT(v, 1), csv: (v) => v },
     { rotulo: "Taxas do leilão", v: (a) => a.params.taxasLeilao, fmt: BRL0, melhor: "min" },
     { rotulo: "Custo no leilão", v: (a) => a.calc.custoArremate, fmt: BRL0, melhor: "min" },
@@ -48,7 +48,7 @@
     { rotulo: "Margem desejada", v: (a) => a.params.margem, fmt: (v) => PCT(v), csv: (v) => v },
     { rotulo: "Conserto estimado", campo: "custoConserto", v: (a) => a.params.custoConserto, fmt: BRL0 },
     { rotulo: "Custo total", v: (a) => a.calc.custoTotal, fmt: BRL0, melhor: "min" },
-    { rotulo: "Preço limite", v: (a) => a.calc.precoLimite, fmt: (v) => (v > 0 ? BRL0(v) : v != null ? "Inviável" : "—"), melhor: "max" },
+    { rotulo: "Preço limite", v: (a) => a.calc.precoLimite, fmt: (v) => (v > 0 ? BRL0(v) : v != null ? "Inviável" : "-"), melhor: "max" },
     { rotulo: "Meu teto", campo: "tetoLance", v: (a) => a.params.tetoLance, fmt: BRL0 },
     { rotulo: "Folga até o teto", v: (a) => a.calc.folga, fmt: BRL0, melhor: "max" },
     { rotulo: "Lucro potencial", v: (a) => a.calc.potencialLucro, fmt: BRL0, melhor: "max" },
@@ -58,7 +58,7 @@
       v: (a) => a.calc.score,
       fmt: (v) => {
         const i = LM.calc.getScoreLabel(v)
-        return v == null ? "—" : `<span class="score" style="background:${i.color}">${v}</span> <small class="muted">${i.label}</small>`
+        return v == null ? "-" : `<span class="score" style="background:${i.color}">${v}</span> <small class="muted">${i.label}</small>`
       },
       melhor: "max"
     },
@@ -139,15 +139,17 @@
         const celulas = cols
           .map(({ lot, a }, i) => {
             const v = valores[i]
-            const cls = [linha.texto ? "texto" : "", v === melhor ? "melhor" : v === pior ? "pior" : ""].join(" ").trim()
+            // sem destaque definido, célula vazia (null) não pode ser "igual ao melhor"
+            const destaque = melhor === null ? "" : v === melhor ? "melhor" : v === pior ? "pior" : ""
+            const cls = [linha.texto ? "texto" : "", destaque].join(" ").trim()
             if (linha.campo) {
               const atual = lot.user?.[linha.campo]
               const sugestao = linha.campo === "tetoLance" ? a.calc.precoLimite : v
               return `<td class="${cls}"><input type="number" min="0" step="100" data-id="${esc(lot.id)}" data-campo="${linha.campo}"
-                value="${atual != null ? esc(atual) : linha.campo === "tetoLance" ? "" : v ?? ""}" placeholder="${sugestao > 0 ? Math.round(sugestao) : "—"}"/></td>`
+                value="${atual != null ? esc(atual) : linha.campo === "tetoLance" ? "" : v ?? ""}" placeholder="${sugestao > 0 ? Math.round(sugestao) : "-"}"/></td>`
             }
-            const html = linha.fmt ? linha.fmt(v, a) : esc(v ?? "—")
-            return `<td class="${cls}">${linha.texto && !linha.fmt ? esc(v ?? "—") : html}</td>`
+            const html = linha.fmt ? linha.fmt(v, a) : esc(v ?? "-")
+            return `<td class="${cls}">${linha.texto && !linha.fmt ? esc(v ?? "-") : html}</td>`
           })
           .join("")
         return `<tr><th>${linha.rotulo}</th>${celulas}</tr>`
@@ -247,12 +249,12 @@
         ...LM.calc.resumoIa(lot.snapshot || {}, lot.user || {}, estado.config),
         anotacoes: status.incluirNotas ? lot.user?.notas || undefined : undefined
       }))
-      const pergunta = LM.prompt.promptExterno("ranking", { lotes })
-      const copiou = await LM.prompt.copiar(pergunta)
-      chrome.tabs.create({ url: LM.prompt.urlDestino(status.destino, pergunta) })
+      const p = LM.prompt.perguntaExterna(status.destino, "ranking", { lotes })
+      const copiou = await LM.prompt.copiar(p.texto)
+      chrome.tabs.create({ url: p.url })
       mostrar(
         copiou
-          ? `✓ Pergunta copiada e ${esc(status.destinoNome)} aberto em outra aba. Se o texto não aparecer lá, cole com Ctrl+V.`
+          ? `✓ Pergunta copiada e ${esc(status.destinoNome)} aberto em outra aba. Se o texto não aparecer lá, cole com Ctrl+V e envie.`
           : `Abri o ${esc(status.destinoNome)}, mas não consegui copiar a pergunta. Tente de novo.`,
         copiou ? "ok" : "erro"
       )
@@ -299,7 +301,9 @@
     const celula = (v) => {
       if (v == null) return ""
       if (typeof v === "number") return String(Math.round(v * 10000) / 10000).replace(".", ",")
-      return `"${String(v).replace(/"/g, '""')}"`
+      // texto começando com = + - @ viraria fórmula na planilha
+      const t = String(v).replace(/^(?=[=+\-@\t\r])/, "'")
+      return `"${t.replace(/"/g, '""')}"`
     }
     const linhas = [["", ...cols.map((c) => c.a.snapshot.modelo || "Veículo")].map(celula).join(";")]
     for (const l of LINHAS) {

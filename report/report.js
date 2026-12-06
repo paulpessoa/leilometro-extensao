@@ -69,7 +69,7 @@
           ${s.foto ? `<img src="${esc(s.foto)}" alt="" referrerpolicy="no-referrer"/>` : ""}
           <div style="flex:1">
             <div class="score-row">
-              <div class="sn" style="color:${si.color}">${c.score ?? "—"}</div>
+              <div class="sn" style="color:${si.color}">${c.score ?? "-"}</div>
               <div class="oport">OPORTUNIDADE<strong style="color:${si.color}">${si.label}</strong></div>
             </div>
             <div class="km-row" style="color:${ki.color}; background:${ki.color}14; border:1px solid ${ki.color}40">${ki.emoji} ${esc(ki.label)}</div>
@@ -81,7 +81,7 @@
             ? `<div class="sec"><div class="stitle">Sinais de atenção</div>${sinais
                 .map(
                   (x) =>
-                    `<div class="sinal ${x.nivel}">${x.icone} <strong>${esc(x.titulo)}</strong> — ${esc(x.detalhe)}</div>`
+                    `<div class="sinal ${x.nivel}">${x.icone} <strong>${esc(x.titulo)}</strong>: ${esc(x.detalhe)}</div>`
                 )
                 .join("")}</div>`
             : ""
@@ -89,7 +89,7 @@
 
         <div class="sec"><div class="stitle">Veículo</div><table>
           ${linha("Ano modelo / fabricação", [s.ano, s.anoFabricacao].filter(Boolean).join(" / "))}
-          ${linha("KM", s.km ? `${NUM(s.km)} km (${NUM(s.kmAno)} km/ano)` : "—")}
+          ${linha("KM", s.km ? `${NUM(s.km)} km (${NUM(s.kmAno)} km/ano)` : "-")}
           ${linha("Combustível", esc(s.combustivel))}
           ${linha("Cor", esc(s.cor))}
           ${linha("FIPE de referência", s.fipeNome ? `${esc(s.fipeNome)}${s.fipeCodigo ? ` (${esc(s.fipeCodigo)})` : ""}` : null)}
@@ -103,8 +103,8 @@
 
         <div class="sec"><div class="stitle">Valores no leilão${s.lidoEm ? ` (lidos em ${tsStr(s.lidoEm)})` : ""}</div><table>
           ${linha("Lance atual", BRL(c.lance))}
-          ${linha(`Comissão (${PCT(p.comissaoPct, 1)})${p.comissaoAuto ? "" : " — estimada"}`, `+ ${BRL(c.comissao)}`, "amber")}
-          ${taxas.length ? taxas.map(([n, v]) => linha(n, `+ ${BRL(v)}`, "amber")).join("") : linha(`Taxas do leilão${p.taxasAuto ? "" : " — padrão estimado"}`, `+ ${BRL(p.taxasLeilao)}`, "amber")}
+          ${linha(`Comissão (${PCT(p.comissaoPct, 1)})${p.comissaoAuto ? "" : " · estimada"}`, `+ ${BRL(c.comissao)}`, "amber")}
+          ${taxas.length ? taxas.map(([n, v]) => linha(n, `+ ${BRL(v)}`, "amber")).join("") : linha(`Taxas do leilão${p.taxasAuto ? "" : " · padrão estimado"}`, `+ ${BRL(p.taxasLeilao)}`, "amber")}
           <tr class="hl"><td><strong>Custo no leilão</strong></td><td class="gold"><strong>${BRL(c.custoArremate)}</strong></td></tr>
         </table></div>
 
@@ -115,10 +115,10 @@
           ${linha("Documentação", `+ ${BRL(p.custoDocumentacao)}`, "red")}
           ${linha("IPVA", `+ ${BRL(p.custoIPVA)}`, "red")}
           ${linha("Custo total", BRL(c.custoTotal))}
-          <tr class="hl"><td><strong>Preço limite</strong></td><td class="gold"><strong>${c.precoLimite > 0 ? BRL(c.precoLimite) : c.precoLimite != null ? "Inviável" : "—"}</strong></td></tr>
+          <tr class="hl"><td><strong>Preço limite</strong></td><td class="gold"><strong>${c.precoLimite > 0 ? BRL(c.precoLimite) : c.precoLimite != null ? "Inviável" : "-"}</strong></td></tr>
           ${linha("Meu teto", p.tetoLance ? BRL(p.tetoLance) : null)}
           ${linha("Lances até o teto", c.lancesRestantes != null ? `${c.lancesRestantes} (incremento ${BRL0(c.incremento)})` : null, c.lancesRestantes > 0 ? "green" : "red")}
-          ${linha("Lucro potencial", c.potencialLucro != null ? `${BRL(c.potencialLucro)} (${PCT(c.lucroPct, 1)} da FIPE)` : "—", c.potencialLucro > 0 ? "green" : "red")}
+          ${linha("Lucro potencial", c.potencialLucro != null ? `${BRL(c.potencialLucro)} (${PCT(c.lucroPct, 1)} da FIPE)` : "-", c.potencialLucro > 0 ? "green" : "red")}
         </table></div>
 
         ${sparkline(lot.live?.historico, c.teto)}
@@ -136,9 +136,9 @@
     const linhas = lotes.map((lot) => {
       const { snapshot: s, calc: c, params: p } = LM.calc.analisar(lot.snapshot || {}, lot.user || {}, estado.config)
       return `<tr>
-        <td>${esc(s.modelo || "Veículo")}</td><td>${s.ano ?? "—"}</td><td>${s.km ? NUM(s.km) : "—"}</td>
-        <td>${BRL0(c.lance)}</td><td>${BRL0(p.fipe)}</td><td>${c.precoLimite > 0 ? BRL0(c.precoLimite) : "—"}</td>
-        <td>${BRL0(c.potencialLucro)}</td><td>${c.score ?? "—"}</td></tr>`
+        <td>${esc(s.modelo || "Veículo")}</td><td>${s.ano ?? "-"}</td><td>${s.km ? NUM(s.km) : "-"}</td>
+        <td>${BRL0(c.lance)}</td><td>${BRL0(p.fipe)}</td><td>${c.precoLimite > 0 ? BRL0(c.precoLimite) : "-"}</td>
+        <td>${BRL0(c.potencialLucro)}</td><td>${c.score ?? "-"}</td></tr>`
     })
     return `
       <div class="folha">
@@ -157,10 +157,10 @@
       .map((lot) => {
         const { snapshot: s, params: p, calc: c } = LM.calc.analisar(lot.snapshot || {}, lot.user || {}, estado.config)
         return [
-          `🚗 *${s.modelo || "Veículo"}*${s.ano ? ` — ${s.ano}` : ""}${s.km ? ` · ${NUM(s.km)} km` : ""}`,
+          `🚗 *${s.modelo || "Veículo"}*${s.ano ? ` · ${s.ano}` : ""}${s.km ? ` · ${NUM(s.km)} km` : ""}`,
           `💰 Lance: ${BRL0(c.lance)} · Custo no leilão: ${BRL0(c.custoArremate)}`,
-          `📊 FIPE: ${BRL0(p.fipe)} · Limite: ${c.precoLimite > 0 ? BRL0(c.precoLimite) : "—"} · Lucro: ${BRL0(c.potencialLucro)}`,
-          `⭐ Score: ${c.score ?? "—"} (${LM.calc.getScoreLabel(c.score).label}) · Uso: ${LM.calc.classifyKmAno(s.kmAno).curto}`,
+          `📊 FIPE: ${BRL0(p.fipe)} · Limite: ${c.precoLimite > 0 ? BRL0(c.precoLimite) : "-"} · Lucro: ${BRL0(c.potencialLucro)}`,
+          `⭐ Score: ${c.score ?? "-"} (${LM.calc.getScoreLabel(c.score).label}) · Uso: ${LM.calc.classifyKmAno(s.kmAno).curto}`,
           s.laudo ? `📑 Laudo: ${s.laudo}` : null,
           ...LM.calc.sinaisDeAtencao(s)
             .filter((x) => x.id !== "laudo-obs")
@@ -181,7 +181,7 @@
       $("#conteudo").innerHTML = '<div class="folha"><h1>Lote não encontrado</h1><p>Abra o relatório pelo painel do Leilômetro ou pelo comparador.</p></div>'
       return
     }
-    document.title = estado.lotes.length === 1 ? `Relatório — ${estado.lotes[0].snapshot?.modelo || "Veículo"}` : `Relatório — ${estado.lotes.length} veículos`
+    document.title = estado.lotes.length === 1 ? `Relatório: ${estado.lotes[0].snapshot?.modelo || "Veículo"}` : `Relatório: ${estado.lotes.length} veículos`
     $("#conteudo").innerHTML = (estado.lotes.length > 1 ? folhaComparacao(estado.lotes) : "") + estado.lotes.map(folhaLote).join("")
     document.querySelectorAll(".topo img").forEach((img) => img.addEventListener("error", () => img.remove(), { once: true }))
 
@@ -202,7 +202,7 @@
   $("#copiar").addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(textoParaCopiar())
-      mostrar("✓ Texto copiado — cole no WhatsApp ou e-mail.")
+      mostrar("✓ Texto copiado. Cole no WhatsApp ou e-mail.")
       setTimeout(() => mostrar(""), 2500)
     } catch {
       mostrar("Não foi possível copiar.")
@@ -220,11 +220,11 @@
       incluirNotas: st?.incluirNotas !== false
     })
     if (st?.externo) {
-      const pergunta = LM.prompt.promptExterno("relatorio", contexto)
-      const copiou = await LM.prompt.copiar(pergunta)
-      chrome.tabs.create({ url: LM.prompt.urlDestino(st.destino, pergunta) })
+      const p = LM.prompt.perguntaExterna(st.destino, "relatorio", contexto)
+      const copiou = await LM.prompt.copiar(p.texto)
+      chrome.tabs.create({ url: p.url })
       btn.disabled = false
-      mostrar(copiou ? `✓ Pergunta copiada e ${st.destinoNome} aberto. Se o texto não aparecer lá, cole com Ctrl+V.` : "Não consegui copiar a pergunta. Tente de novo.")
+      mostrar(copiou ? `✓ Pergunta copiada e ${st.destinoNome} aberto. Se o texto não aparecer lá, cole com Ctrl+V e envie.` : "Não consegui copiar a pergunta. Tente de novo.")
       return
     }
     const r = await chrome.runtime.sendMessage({ type: "ai.ask", tarefa: "relatorio", contexto })

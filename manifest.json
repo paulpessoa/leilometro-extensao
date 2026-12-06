@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Leilômetro — Análise de Oportunidade",
-  "version": "1.1.0",
+  "name": "Leilômetro: Análise de Oportunidade",
+  "version": "1.2.0",
   "description": "Análise de leilões de veículos em tempo real: custo real, preço limite, alertas de lance, comparador e assistente de IA.",
   "icons": {
     "16": "icons/icon16.png",
@@ -58,8 +58,7 @@
   ],
   "optional_host_permissions": [
     "https://api.openai.com/*",
-    "https://generativelanguage.googleapis.com/*",
-    "https://leilometro-api.onrender.com/*"
+    "https://generativelanguage.googleapis.com/*"
   ],
   "externally_connectable": {
     "matches": [

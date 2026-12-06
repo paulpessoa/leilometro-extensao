@@ -73,7 +73,7 @@ test("classificação de KM/ano nas fronteiras", () => {
   assert.strictEqual(calc.classifyKmAno(9999).curto, "Particular")
   assert.strictEqual(calc.classifyKmAno(10000).curto, "Normal")
   assert.strictEqual(calc.classifyKmAno(35000).curto, "Extremo/App")
-  assert.strictEqual(calc.classifyKmAno(null).curto, "—")
+  assert.strictEqual(calc.classifyKmAno(null).curto, "-")
 })
 
 test("API: taxas do leilão não incluem a comissão (totalDespesas já inclui)", () => {
@@ -138,4 +138,10 @@ test("API: campos do veículo e do lote", () => {
   assert.strictEqual(s.fipeCodigo, "011201-1")
   assert.strictEqual(s.qtdLances, 2)
   assert.ok(s.dataFim > 0)
+})
+
+test("lote de imóvel não recebe sinais de veículo", () => {
+  const s = api.snapshotDaApi({ id: "x", tipo: "Imoveis", veiculo: { possuiChave: false, retomada: "-" } })
+  assert.strictEqual(s.tipoRetomada, null)
+  assert.deepStrictEqual(calc.sinaisDeAtencao(s).map((x) => x.id), ["nao-veiculo"])
 })

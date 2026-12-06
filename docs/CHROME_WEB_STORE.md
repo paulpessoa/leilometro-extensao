@@ -1,4 +1,4 @@
-# Publicação na Chrome Web Store — v1.1.0
+# Publicação na Chrome Web Store: v1.2.0
 
 Textos prontos para colar no painel do desenvolvedor da Chrome Web Store.
 
@@ -6,7 +6,7 @@ Textos prontos para colar no painel do desenvolvedor da Chrome Web Store.
 
 ```bash
 node --test "tests/*.test.js"   # todos devem passar
-node scripts/empacotar.mjs      # gera dist/leilometro-1.1.0.zip
+node scripts/empacotar.mjs      # gera dist/leilometro-1.2.0.zip
 ```
 
 O pacote leva só os arquivos da extensão (sem `docs/`, `tests/`, `scripts/` e `.md`).
@@ -14,7 +14,7 @@ Envie em **Pacote › Fazer upload de novo pacote**.
 
 ## 2. Ficha da loja
 
-**Nome:** Leilômetro — Análise de Oportunidade
+**Nome:** Leilômetro: Análise de Oportunidade
 
 **Descrição curta** (até 132 caracteres, igual à do manifest):
 
@@ -58,7 +58,9 @@ O Leilômetro usa o valor de mercado informado no lote e mostra o modelo e o có
 
 🤖 ASSISTENTE DE IA (OPCIONAL)
 
-Conecte a sua própria chave da OpenAI ou do Google Gemini e pergunte: vale a pena? Quais os riscos? Quanto dar no máximo? O que checar na vistoria? A IA usa os números do painel e também ranqueia os lotes do comparador. As consultas são cobradas pelo provedor, na sua conta.
+Sem chave: escolha uma pergunta (vale a pena? quais os riscos? quanto dar no máximo?) e o Leilômetro copia o texto com os dados do lote e abre o ChatGPT, o Gemini ou o Claude em outra aba. Você confere e envia na sua própria conta.
+
+Se preferir a resposta dentro do painel, use a sua chave da OpenAI ou do Google Gemini. Nesse caso as consultas são cobradas pelo provedor, na sua conta.
 
 ⚙️ CONFIGURAÇÕES
 
@@ -66,12 +68,12 @@ Na página de configurações você define a margem de revenda, os custos padrã
 
 🔒 PRIVACIDADE
 
-O Leilômetro não coleta dados pessoais e não tem servidor que receba suas informações: lotes, anotações e configurações ficam no seu navegador. A única exceção é o assistente de IA, se você ativar: nesse caso, os dados do lote vão direto para o provedor que você escolheu, e só quando você faz uma pergunta.
+O desenvolvedor não recebe os seus dados: lotes, anotações e configurações ficam no seu navegador. Os dados de um lote só saem dele quando você usa o assistente de IA, e vão para o serviço que você escolheu. No modo sem chave, perguntas curtas abertas no ChatGPT ou no Claude já vão preenchidas no endereço da página. Perguntas com as suas anotações nunca vão no endereço.
 Política completa: leilometro.com.br/privacidade
 
 🌐 ONDE FUNCIONA
 
-leilo.com.br. Outros leiloeiros em breve.
+leilo.com.br. O Leilômetro é um projeto independente, sem vínculo com o leiloeiro nem com OpenAI, Google ou Anthropic.
 
 ⌨️ Ctrl+Shift+L abre e fecha o painel na página do lote.
 
@@ -83,14 +85,14 @@ Desenvolvido por QiSites | contato@qisites.com.br e contato@leilometro.com.br
 **Categoria:** Ferramentas (ou Produtividade)
 **Idioma:** Português (Brasil)
 
-**Novidades da versão 1.1.0** (campo de notas da versão / descrição):
+**Novidades da versão 1.2.0:**
 
 ```
-• Corrige o painel que parou de abrir após a mudança de endereço dos lotes no leilo.com.br
-• Preço limite agora desconta a comissão; custo no leilão bate com o "total a pagar" do site
-• Novo Modo Leilão com alertas sonoros, notificações e lembrete antes do encerramento
-• Sinais de atenção: lote sem vídeo, sem chave, sem laudo
-• Comparador de veículos, relatório e assistente de IA opcional
+• Assistente de IA sem chave: copia a pergunta e abre o ChatGPT, o Gemini ou o Claude
+• Comparador e relatório também funcionam sem chave
+• Controle sobre o envio das suas anotações
+• Correções no painel, nos lembretes, no comparador e no backup
+• Mesmas permissões da versão anterior
 ```
 
 **Capturas de tela sugeridas** (1280×800):
@@ -98,11 +100,11 @@ Desenvolvido por QiSites | contato@qisites.com.br e contato@leilometro.com.br
 2. Modo Leilão ligado, com o gráfico e um alerta disparado
 3. Modo compacto sobre a página do leilão
 4. Comparador com 3 veículos
-5. Balão de IA com o veredito
+5. Assistente de IA sem chave
 
 ## 3. Práticas de privacidade
 
-Textos usados na publicação da v1.1.0 (cada campo aceita até 1.000 caracteres).
+Textos para a v1.2.0 (cada campo aceita até 1.000 caracteres).
 
 **Descrição do único propósito:**
 
@@ -113,7 +115,7 @@ Ajudar quem compra em leilões de veículos a avaliar e acompanhar o lote aberto
 **Justificativa de storage:**
 
 ```
-Usada para salvar no navegador do usuário: as configurações (margem de revenda, custos estimados, preferências de alerta) via chrome.storage.sync; e, via chrome.storage.local, os lotes que ele analisa (valores editados, anotações, alertas cadastrados e histórico de lances acompanhado), o estado do painel e, se ele ativar o assistente de IA, a chave de API dele. Os dados ficam só no navegador e não são enviados a servidores do desenvolvedor. O usuário pode exportar, importar ou apagar tudo na página de configurações.
+Usada para salvar no navegador do usuário: as configurações (margem de revenda, custos estimados, preferências de alerta) via chrome.storage.sync; e, via chrome.storage.local, os lotes que ele analisa (valores editados, anotações, alertas cadastrados e histórico de lances acompanhado), o estado do painel e, se ele usar a própria chave no assistente de IA, essa chave. Os dados ficam no navegador e não são enviados a servidores do desenvolvedor. O usuário pode exportar, importar ou apagar tudo na página de configurações.
 ```
 
 **Justificativa de notifications:**
@@ -131,14 +133,14 @@ Usada para agendar o lembrete opcional dos lotes que o usuário marca com "Lembr
 **Justificativa de permissão do host:**
 
 ```
-O acesso a *.leilo.com.br é necessário para exibir o painel na página do lote e ler os dados públicos desse lote (lance atual, comissão, taxas, informações do veículo e horário de encerramento), tanto na página quanto na API pública do próprio site (api.leilo.com.br), que é a mesma que o site usa para mostrar esses dados. Sem esse acesso a função principal não existe. A extensão também declara acesso opcional a api.openai.com, generativelanguage.googleapis.com e leilometro-api.onrender.com: ele só é pedido ao usuário, com o aviso do Chrome, se ele ativar o assistente de IA com a própria chave de API ou a IA do Leilômetro, e serve apenas para enviar as perguntas dele ao provedor escolhido. No modo padrão (sem chave) a extensão apenas copia o texto da pergunta para a área de transferência e abre o site do ChatGPT, do Gemini ou do Claude em uma nova aba, sem permissão extra.
+O acesso a *.leilo.com.br é necessário para exibir o painel na página do lote e ler os dados públicos desse lote (lance, comissão, taxas, veículo e horário de encerramento), na página e na API pública do próprio site (api.leilo.com.br). O acesso opcional a api.openai.com e generativelanguage.googleapis.com só é pedido, com o aviso do Chrome, se o usuário salvar a própria chave de API, e serve apenas para enviar as perguntas dele ao provedor escolhido. O modo padrão, sem chave, copia a pergunta e abre o ChatGPT, o Gemini ou o Claude em uma nova aba, sem permissão extra.
 ```
 
 **Código remoto:** Não. Todo o JavaScript está no pacote; as chamadas às APIs de IA e do leiloeiro só trafegam dados (JSON).
 
 **Uso de dados** (formulário de divulgação):
-- Marque só **Conteúdo do site**. A loja considera coleta o que sai do navegador; o único dado que sai é o conteúdo do lote (veículo, valores e anotações do usuário), enviado ao provedor de IA quando o usuário usa o assistente.
-- Deixe desmarcados os demais: identificação pessoal, saúde, financeiros, comunicações pessoais, localização, histórico da web e atividade do usuário. A IA não recebe URLs e não há rastreamento de cliques.
+- Marque **Conteúdo do site**. A loja considera coleta o que sai do navegador: o conteúdo do lote (veículo, valores, análise, histórico de lances e, se ligado, anotações do usuário) vai ao chat ou provedor de IA quando o usuário usa o assistente.
+- Deixe desmarcados os demais: identificação pessoal, saúde, financeiros, comunicações pessoais, localização, histórico da web e atividade do usuário. O endereço da página do lote não é enviado e não há rastreamento de cliques.
 - A chave de API vai só ao próprio provedor a que pertence, para autenticar a chamada. Não é coleta do desenvolvedor, então "Informações de autenticação" fica desmarcado. Marcar também não é errado, se quiser ser mais conservador.
 - Marque as três declarações: não vende dados a terceiros; não usa nem transfere dados para fins não relacionados ao único propósito; não usa para avaliar crédito.
 

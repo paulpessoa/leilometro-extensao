@@ -1,0 +1,43 @@
+# Changelog
+
+Mudanças da extensão Leilômetro, do ponto de vista de quem usa.
+
+## 1.2.0 (ainda não publicada)
+
+### Novo
+
+- Assistente de IA sem chave, agora o modo padrão: copia a pergunta com os dados do lote e abre o ChatGPT, o Gemini ou o Claude.
+- Seletor de modo de IA nas configurações (sem chave ou chave própria) e escolha do chat.
+- Comparador e relatório também funcionam sem chave.
+
+### Corrigido
+
+- A opção de incluir anotações nas perguntas à IA vale para os dois modos e fica sempre visível.
+- Anotações nunca vão no endereço do chat de IA, só pela área de transferência.
+- Anotação digitada logo antes de trocar de lote não se perde nem cria um registro vazio.
+- Lembrete atrasado (navegador fechado) não avisa sobre lote já encerrado.
+- Lotes de imóveis não recebem mais avisos de veículo (chave, vídeo, laudo).
+- Comparador não destaca como melhor uma célula sem valor.
+- Quando o site não responde, a leitura pela página não apaga dados já salvos do lote.
+- O painel não é montado em duplicidade.
+- "Comparar com meus salvos" avisa quando não há outro lote.
+- Texto do alerta quando falta um lance.
+- Importação de backup valida o conteúdo do arquivo.
+- Exportação CSV não gera fórmulas a partir de textos.
+
+### Mudou
+
+- A extensão não carrega mais fontes do Google Fonts; usa as fontes do sistema.
+- Textos de privacidade das telas revistos.
+- Mesmas permissões da versão 1.1.0.
+
+## 1.1.0 (14/10/2026)
+
+- Suporte ao endereço atual dos lotes no leilo.com.br.
+- Preço limite descontando a comissão; custo no leilão conferindo com o total do site.
+- Modo Leilão com alertas sonoros, notificações e lembrete antes do encerramento.
+- Sinais de atenção, comparador, relatório e assistente de IA com chave própria.
+
+## 1.0.1 e 1.0.0
+
+- Primeiras versões: painel de análise na página do lote.
