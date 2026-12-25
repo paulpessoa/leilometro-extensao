@@ -43,6 +43,10 @@ O que ela **não** faz: abrir outras páginas, chamar a API da Copart, clicar, d
 
 Não entram na conta: multa por atraso, diárias de pátio e multa por desistência.
 
+## Limite do cálculo
+
+O preço limite parte da **FIPE cheia** e não desconta a desvalorização por origem em leilão. O painel avisa isso ao lado do valor. Para ser conservador, aumente a margem ou edite a FIPE do lote.
+
 ## Termos de uso do site
 
 Os "Termos e Condições Gerais de Venda" da Copart (revisão 60, 20/08/2026) tratam do uso do conteúdo do site na cláusula 47 (uso pessoal; uso comercial depende de consentimento por escrito) e de programas que interfiram no site ou no pregão na cláusula 5.5. Leia antes de usar ou distribuir. Esta extensão só lê a página aberta e não age no site.

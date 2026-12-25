@@ -33,6 +33,10 @@
       </span>`
   }
 
+  // O preço limite parte da FIPE inteira: sem este aviso, parece um teto seguro
+  const AVISO_FIPE_CHEIA =
+    '<div class="li-aviso li-item-full" data-aviso="fipe-cheia">⚠️ Este limite usa a <strong>FIPE cheia</strong>. Carro de leilão costuma revender por menos: aumente a margem ou edite a FIPE antes de definir seu teto.</div>'
+
   function tagOrigem(origem) {
     if (origem === "auto") return '<span class="li-tag li-tag-auto">auto</span>'
     if (origem === "editado") return '<span class="li-tag li-tag-edit">editado</span>'
@@ -172,6 +176,7 @@
         <span class="li-item-value ${c.potencialLucro > 0 ? "li-profit" : "li-loss"}">${BRL(c.potencialLucro)}</span>
         ${c.lucroPct != null ? `<span class="li-hint">${PCT(c.lucroPct, 1)} da FIPE</span>` : ""}
       </div>
+      ${c.precoLimite > 0 && p.fipeOrigem !== "editado" ? AVISO_FIPE_CHEIA : ""}
       <div class="li-item li-item-full">
         <span class="li-item-label">Até o ${c.tetoUsuario ? "meu teto" : "preço limite"} (incremento ${BRL0(c.incremento)})</span>
         <div class="li-lances-badge ${c.folga != null && c.lancesRestantes === 0 ? "li-lances-danger" : ""}">
