@@ -817,6 +817,36 @@
   margin-bottom: 8px !important;
 }
 
+#leilometro-panel .li-leitura {
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 11px !important;
+  line-height: 1.45 !important;
+}
+
+#leilometro-panel .li-leitura li {
+  display: flex !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding: 4px 0 !important;
+  border-bottom: 1px solid rgba(139, 148, 158, 0.15) !important;
+  color: #8b949e !important;
+}
+
+#leilometro-panel .li-leitura b {
+  color: #e6edf3 !important;
+  font-weight: 600 !important;
+  text-align: right !important;
+  overflow-wrap: anywhere !important;
+}
+
+#leilometro-panel .li-leitura .li-not-found {
+  color: #f59e0b !important;
+  font-style: italic !important;
+  white-space: nowrap !important;
+}
+
 #leilometro-panel .li-row-2 {
   display: grid !important;
   grid-template-columns: 1fr 1fr !important;

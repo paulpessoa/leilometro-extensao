@@ -35,6 +35,7 @@ Website:
 - Live auction mode: follows bids and alerts with sound, notification and tab title.
 - Reminder before a saved lot closes, even with the tab closed.
 - Comparison table with CSV export and a printable report.
+- Copart (beta, off by default): turn it on in the popup to get the panel on `copart.com.br` lots, read from the open page only. See [docs/COPART.md](docs/COPART.md) (Portuguese), including the site terms.
 - AI assistant: by default it copies a prompt with the lot data and opens ChatGPT, Gemini or Claude; optionally it calls OpenAI or Gemini with your own API key.
 
 ## Stack
@@ -94,6 +95,8 @@ Store listing texts and permission justifications: [docs/CHROME_WEB_STORE.md](do
 | `notifications` | Live auction alerts and reminders |
 | `alarms` | Reminder before a saved lot closes |
 | Host `*.leilo.com.br` | Read the open lot and query the site's API |
+| `scripting` | Registers the panel on Copart after you turn it on |
+| Optional: `*.copart.com.br` | Requested only when you turn Copart on in the popup |
 | Optional: `api.openai.com`, `generativelanguage.googleapis.com` | Requested only when you save your own API key |
 | `externally_connectable` (`www.leilometro.com.br`) | Lets the website check whether the extension is installed |
 
@@ -112,16 +115,17 @@ The extension sends nothing to a server run by the project. In the no-key AI mod
 
 ## Status and next steps
 
-Version 1.1.0 is published in the Chrome Web Store (store page updated on October 14, 2026). Version 1.2.0 is in this repository and not yet submitted; see [CHANGELOG.md](CHANGELOG.md).
+Version 1.1.0 is published in the Chrome Web Store (store page updated on October 14, 2026). Versions 1.2.0 and 1.3.0 are in this repository and not yet submitted; see [CHANGELOG.md](CHANGELOG.md).
 
 Next:
 
 - Submit version 1.2.0 to the store.
-- Add tests for the DOM fallback and live mode.
+- Test Copart support on live lots and review the site terms before a store release.
+- Add tests for the leilo.com.br DOM fallback and live mode.
 - Keep the AI key out of reach of content scripts.
 - Support other auction sites.
 
-The only supported site is leilo.com.br. The DOM fallback in `content/scrape.js` depends on class names that change when the site is redesigned. The extension is a decision aid: read the auction notice and inspect the vehicle.
+The supported site is leilo.com.br; copart.com.br is in beta. The DOM fallback in `content/scrape.js` depends on class names that change when the site is redesigned. The extension is a decision aid: read the auction notice and inspect the vehicle.
 
 ## License
 

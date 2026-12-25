@@ -149,6 +149,13 @@
     .ibtn.on { color: #f0ba32; }
     .ibtn.del:hover { background: rgba(239, 68, 68, .15); color: #ef4444; }
 
+    /* ── SITES ── */
+    .sites { padding: 10px 16px 0; }
+    .site { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #161b22; border: 1px solid #21262d; border-radius: 8px; padding: 8px 12px; font-size: 11px; color: #8b949e; line-height: 1.4; }
+    .site b { color: #e6edf3; }
+    .site button { flex-shrink: 0; background: transparent; border: 1px solid #f0ba32; color: #f0ba32; border-radius: 6px; padding: 5px 10px; font-size: 11px; cursor: pointer; }
+    .site.on button { border-color: #30363d; color: #8b949e; }
+
     /* ── AJUDA ── */
     .help-wrap { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
     .help-item { background: #161b22; border: 1px solid #21262d; border-radius: 8px; padding: 10px 12px; }
@@ -193,6 +200,7 @@
   </div>
 
   <div class="panel active" id="panel-lotes">
+    <div class="sites" id="sites"></div>
     <div class="lots-wrap">
       <div class="lots-header">
         <span class="section-title" id="lotes-counter">Lotes salvos</span>
@@ -203,7 +211,7 @@
       </div>
       <div class="lots-empty" id="lotes-empty">
         Nenhum lote nesta lista.<br />
-        Abra um lote no <a href="https://leilo.com.br/" target="_blank">leilo.com.br</a> e edite qualquer campo do painel,
+        Abra um lote no <a href="https://leilo.com.br/" target="_blank">leilo.com.br</a> (ou na Copart, se ligada acima) e edite qualquer campo do painel,
         clique em ➕ Comparar ou ative o rastreio.
       </div>
       <div class="lots-list" id="lotes-list"></div>
@@ -247,6 +255,7 @@
   <script src="../lib/util.js"></script>
   <script src="../lib/calc.js"></script>
   <script src="../lib/storage.js"></script>
+  <script src="../lib/sites.js"></script>
   <script src="popup.js"></script>
 </body>
 

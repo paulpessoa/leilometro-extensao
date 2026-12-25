@@ -33,9 +33,14 @@
       </span>`
   }
 
+  // O preço limite parte da FIPE inteira: sem este aviso, parece um teto seguro
+  const AVISO_FIPE_CHEIA =
+    '<div class="li-aviso li-item-full" data-aviso="fipe-cheia">⚠️ Este limite usa a <strong>FIPE cheia</strong>. Carro de leilão costuma revender por menos: aumente a margem ou edite a FIPE antes de definir seu teto.</div>'
+
   function tagOrigem(origem) {
     if (origem === "auto") return '<span class="li-tag li-tag-auto">auto</span>'
     if (origem === "editado") return '<span class="li-tag li-tag-edit">editado</span>'
+    if (origem === "tabela") return '<span class="li-tag li-tag-auto">tabela</span>'
     if (origem === "padrao") return '<span class="li-tag li-tag-padrao">padrão</span>'
     return ""
   }
@@ -106,19 +111,25 @@
 
     const itens = [
       ["Depósito de bens", s.depositoBens],
+      ["Administração do leilão (DSAL)", s.taxaDsal],
+      ["Carregamento", s.taxaCarregamento],
       ["Remoção", s.taxaRemocao],
       ["Vistoria", s.taxaVistoria],
       ["Despachante", s.taxaDespachante],
       ["Outros", s.taxaOutros]
     ].filter(([, v]) => v)
-    const taxasTip = p.taxasAuto
-      ? `<strong>Taxas informadas pelo site:</strong><br/>${itens.map(([n, v]) => `${n}: ${BRL(v)}`).join("<br/>") || BRL(p.taxasLeilao)}`
+    const direta = s.tipoVenda === "direta"
+    const semLance = s.tipoVenda === "futura" ? "Ainda sem lance (venda futura)" : "Lance não detectado. Clique em ↻"
+    const taxasTip = p.taxasOrigem === "editado"
+      ? "Valor que você digitou em Custos."
+      : p.taxasAuto
+      ? `<strong>${s.taxasFonte ? `${esc(s.taxasFonte)}. Confira no lote:` : "Taxas informadas pelo site:"}</strong><br/>${itens.map(([n, v]) => `${n}: ${BRL(v)}`).join("<br/>") || BRL(p.taxasLeilao)}`
       : `O site não informou taxas. Usando a <strong>taxa de pátio padrão</strong> das configurações.`
 
     return `
       <div class="li-item li-item-full">
-        <span class="li-item-label">Lance atual</span>
-        <span class="li-item-value li-lance ${!c.lance ? "li-not-found" : ""}">${c.lance ? BRL(c.lance) : "Lance não detectado. Clique em ↻"}</span>
+        <span class="li-item-label">${direta ? "Preço de venda" : "Lance atual"}</span>
+        <span class="li-item-value li-lance ${!c.lance ? "li-not-found" : ""}">${c.lance ? BRL(c.lance) : semLance}</span>
         ${metaLance ? `<span class="li-hint">${metaLance}</span>` : ""}
       </div>
       <div class="li-item">
@@ -126,7 +137,7 @@
         <span class="li-item-value li-warn">+ ${BRL(c.comissao)}</span>
       </div>
       <div class="li-item">
-        <span class="li-item-label">Taxas do leilão ${tagOrigem(p.taxasAuto ? "auto" : "padrao")} ${tooltip(taxasTip)}</span>
+        <span class="li-item-label">Taxas do leilão ${tagOrigem(p.taxasOrigem)} ${tooltip(taxasTip)}</span>
         <span class="li-item-value li-warn">+ ${BRL(c.taxasLeilao)}</span>
       </div>
       <div class="li-item li-item-highlight li-item-full">
@@ -161,10 +172,11 @@
         <span class="li-item-value li-limit">${c.precoLimite > 0 ? BRL(c.precoLimite) : "Inviável"}</span>
       </div>
       <div class="li-item">
-        <span class="li-item-label">Lucro potencial ${tooltip("FIPE − custo no leilão − custos pós-arremate (conserto, documentação, IPVA), no lance atual.")}</span>
+        <span class="li-item-label">Lucro potencial ${tooltip("FIPE − custo no leilão − custos pós-arremate (conserto, transporte, documentação, IPVA), no lance atual.")}</span>
         <span class="li-item-value ${c.potencialLucro > 0 ? "li-profit" : "li-loss"}">${BRL(c.potencialLucro)}</span>
         ${c.lucroPct != null ? `<span class="li-hint">${PCT(c.lucroPct, 1)} da FIPE</span>` : ""}
       </div>
+      ${c.precoLimite > 0 && p.fipeOrigem !== "editado" ? AVISO_FIPE_CHEIA : ""}
       <div class="li-item li-item-full">
         <span class="li-item-label">Até o ${c.tetoUsuario ? "meu teto" : "preço limite"} (incremento ${BRL0(c.incremento)})</span>
         <div class="li-lances-badge ${c.folga != null && c.lancesRestantes === 0 ? "li-lances-danger" : ""}">
@@ -251,12 +263,43 @@
     const fim = el.querySelector('[data-tick="fim"]')
     if (fim && s.dataFim) {
       const falta = s.dataFim - Date.now()
-      fim.textContent =
+      if (s.dataTipo === "inicio")
+        fim.textContent = falta > 0 ? `⏱ Pregão em ${duracao(falta)} (${tsStr(s.dataFim)})` : `⏱ Pregão começou em ${tsStr(s.dataFim)}`
+      else fim.textContent =
         falta > 0 ? `⏱ Encerra em ${duracao(falta)} (${tsStr(s.dataFim)})` : `⏱ Horário previsto de encerramento já passou (${tsStr(s.dataFim)})`
       fim.classList.toggle("li-fim-perto", falta > 0 && falta < 5 * 60000)
     }
     const ult = el.querySelector('[data-tick="ultimo"]')
     if (ult && s.ultimoLanceEm) ult.textContent = tempoRelativo(s.ultimoLanceEm)
+  }
+
+  // ─── LIDO NA PÁGINA (sites sem API: cada campo aparece com o valor ou "não encontrado") ──
+  function valorLido({ valor, formato }) {
+    if (formato === "brl") return BRL(valor)
+    if (formato === "km") return `${NUM(valor)} km`
+    if (formato === "simnao") return valor ? "Sim" : "Não"
+    if (formato === "data") return tsStr(valor)
+    if (formato === "fotos") return `${valor}${estado.snapshot.fotosParcial ? " miniaturas na tela" : ""}`
+    return String(valor)
+  }
+
+  function htmlLeitura(campos) {
+    const s = estado.snapshot
+    const aviso = s.leituraFraca
+      ? `<div class="li-aviso">⚠️ <strong>Não consegui ler esta página direito.</strong> O site pode ter mudado. Clique em ↻ ou digite o lance, a FIPE, o ano e a KM: o cálculo funciona do mesmo jeito.</div>`
+      : ""
+    const lance =
+      s.lance || s.tipoVenda === "futura"
+        ? ""
+        : `<div class="li-margem-edit-box"><span class="li-item-label">Lance não encontrado: digite</span>
+            <input id="lm-lance-input" class="li-fipe-input" type="number" min="0" step="100" placeholder="R$" value="${esc(estado.lot?.user?.lance ?? "")}"/></div>`
+    const linhas = campos
+      .map(
+        (c) =>
+          `<li><span>${esc(c.rotulo)}</span>${c.valor == null ? '<i class="li-not-found">não encontrado</i>' : `<b>${esc(valorLido(c))}</b>`}</li>`
+      )
+      .join("")
+    return `${aviso}${lance}<ul class="li-leitura">${linhas}</ul>`
   }
 
   // ─── MONTAGEM ──────────────────────────────────────────────────────────────
@@ -312,6 +355,8 @@
       )
       .join("")
 
+    const lidos = LM.scrape.camposLidos?.(estado.snapshot)
+
     return `
       <div class="li-header">
         <div class="li-brand">
@@ -336,8 +381,12 @@
         <div class="li-score-row" data-frag="score"></div>
         <div data-frag="sinais"></div>
 
-        <div class="li-divider"></div>
-        ${secao("live", "🔔 MODO LEILÃO", '<div id="lm-live-root"></div>')}
+        ${
+          lidos
+            ? `<div class="li-divider"></div>${secao("leitura", `👁 LIDO NA PÁGINA (${lidos.filter((c) => c.valor != null).length} de ${lidos.length})`, htmlLeitura(lidos))}`
+            : ""
+        }
+        ${s.tipoVenda === "direta" ? "" : `<div class="li-divider"></div>${secao("live", "🔔 MODO LEILÃO", '<div id="lm-live-root"></div>')}`}
 
         <div class="li-divider"></div>
         ${secao("valores", "💰 VALORES", '<div class="li-grid" data-frag="valores"></div>')}
@@ -421,6 +470,16 @@
             <div class="li-item">
               <span class="li-item-label">IPVA</span>
               <input id="lm-custo-ipva" class="li-fipe-input" type="number" min="0" step="100" value="${valor(u.custoIPVA ?? estado.config.custoIPVA)}"/>
+            </div>
+          </div>
+          <div class="li-grid li-mt">
+            <div class="li-item">
+              <span class="li-item-label">Transporte</span>
+              <input id="lm-custo-transporte" class="li-fipe-input" type="number" min="0" step="100" value="${valor(u.custoTransporte ?? estado.config.custoTransporte)}"/>
+            </div>
+            <div class="li-item">
+              <span class="li-item-label">Taxas do leilão</span>
+              <input id="lm-taxas-input" class="li-fipe-input" type="number" min="0" step="50" placeholder="${esc(p.taxasLeilao)}" value="${valor(u.taxasLeilao)}"/>
             </div>
           </div>
           <span class="li-hint">Ajuste conforme a condição real do veículo. Os padrões ficam em Configurações.</span>`
@@ -515,7 +574,7 @@
     estado.lot = lot
     estado.snapshot = LM.calc.mesclarSnapshot(lot?.snapshot, snapshot)
     if (lot) {
-      estado.lot = await LM.storage.saveLot(id, { snapshot: estado.snapshot, url: LM.scrape.urlDoLote() })
+      estado.lot = await LM.storage.saveLot(id, { snapshot: estado.snapshot, url: LM.scrape.urlDoLote(), site: LM.scrape.site })
     }
     recalcular()
     await renderizar()
@@ -570,6 +629,7 @@
     const lot = await LM.storage.saveLot(estado.loteId, {
       snapshot: estado.snapshot,
       url: LM.scrape.urlDoLote(),
+      site: LM.scrape.site,
       ...patch
     })
     estado.lot = lot
@@ -681,7 +741,10 @@
       "#lm-km-input": (v) => ({ km: v }),
       "#lm-custo-conserto": (v) => ({ custoConserto: v }),
       "#lm-custo-doc": (v) => ({ custoDocumentacao: v }),
-      "#lm-custo-ipva": (v) => ({ custoIPVA: v })
+      "#lm-custo-ipva": (v) => ({ custoIPVA: v }),
+      "#lm-custo-transporte": (v) => ({ custoTransporte: v }),
+      "#lm-taxas-input": (v) => ({ taxasLeilao: v }),
+      "#lm-lance-input": (v) => ({ lance: v })
     }
     for (const [sel, mapear] of Object.entries(campos)) {
       panel.querySelector(sel)?.addEventListener("change", (e) => {

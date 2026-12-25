@@ -47,7 +47,8 @@
 
   async function init() {
     try {
-      await LM.storage.migrarLocalStorageDoSite()
+      // Só o leilo.com.br guardou dados da v1.0 no próprio site
+      if (LM.scrape.site === "leilo.com.br") await LM.storage.migrarLocalStorageDoSite()
       await LM.storage.migrarIndiceLegado()
     } catch (e) {
       console.warn("[Leilômetro] migração de dados antigos falhou:", e)

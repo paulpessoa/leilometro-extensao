@@ -29,7 +29,8 @@ function carregar(arquivos, { local = {}, sync = {}, extra = {} } = {}) {
   }
   const chrome = {
     storage: { local: area(local), sync: area(sync), onChanged: evento() },
-    permissions: { contains: async () => false },
+    permissions: { contains: async () => false, onAdded: evento(), onRemoved: evento() },
+    scripting: { getRegisteredContentScripts: async () => [] },
     runtime: {
       onInstalled: evento(),
       onStartup: evento(),
@@ -47,10 +48,13 @@ function carregar(arquivos, { local = {}, sync = {}, extra = {} } = {}) {
   return { ctx, chrome, LM: ctx.LM }
 }
 
-test("manifest: permissões não crescem em relação à 1.1.0 publicada", () => {
-  assert.deepStrictEqual(manifest.permissions, ["storage", "notifications", "alarms"])
+// "scripting" não gera aviso no Chrome; host novo obrigatório geraria e desativaria a
+// extensão de quem já instalou. Por isso a Copart é opcional.
+test("manifest: nenhuma permissão obrigatória com aviso novo em relação à 1.1.0 publicada", () => {
+  assert.deepStrictEqual(manifest.permissions, ["storage", "notifications", "alarms", "scripting"])
   assert.deepStrictEqual(manifest.host_permissions, ["*://*.leilo.com.br/*"])
   assert.deepStrictEqual(manifest.optional_host_permissions, [
+    "https://*.copart.com.br/*",
     "https://api.openai.com/*",
     "https://generativelanguage.googleapis.com/*"
   ])

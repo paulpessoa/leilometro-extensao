@@ -160,11 +160,17 @@
     return mesclado
   }
 
+  // Consulta usada pelo Modo Leilão
+  const consultar = (loteId) => LM.api.buscarLote(loteId, { forcar: true })
+
   LM.scrape = {
+    site: "leilo.com.br",
+    temApi: true,
     isVehiclePage,
     getLoteId,
     urlDoLote,
     coletarDados,
+    consultar,
     lerLanceDoDom,
     elementoDoPainelDeLances
   }

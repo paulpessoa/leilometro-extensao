@@ -2,6 +2,20 @@
 
 Mudanças da extensão Leilômetro, do ponto de vista de quem usa.
 
+## 1.3.0 (ainda não publicada)
+
+### Novo
+
+- Copart (beta, desligada por padrão): ligue no popup da extensão e o painel aparece nos lotes de copart.com.br. Lê só a página aberta, sem clicar nem dar lance. Detalhes e termos de uso em [docs/COPART.md](docs/COPART.md).
+- Lista "Lido na página", com "não encontrado" no que o site não mostra.
+- Taxas estimadas pela tabela da Copart, por pátio e porte do veículo.
+- Aviso ao lado do preço limite: ele usa a FIPE cheia, e carro de leilão costuma revender por menos.
+- Lance e taxas do leilão podem ser digitados, e há um custo de transporte (padrão R$ 0) no painel e nas configurações.
+
+### Mudou
+
+- Nova permissão `scripting`, sem aviso do Chrome, e acesso opcional a copart.com.br, pedido só quando você liga.
+
 ## 1.2.0 (ainda não publicada)
 
 ### Novo

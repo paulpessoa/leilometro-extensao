@@ -52,6 +52,8 @@
     const ki = LM.calc.classifyKmAno(s.kmAno)
     const linha = (rotulo, valor, cls = "") => (valor == null || valor === "" ? "" : `<tr><td>${rotulo}</td><td class="${cls}">${valor}</td></tr>`)
     const taxas = [
+      ["Administração do leilão (DSAL)", s.taxaDsal],
+      ["Carregamento", s.taxaCarregamento],
       ["Depósito de bens", s.depositoBens],
       ["Remoção", s.taxaRemocao],
       ["Vistoria", s.taxaVistoria],
@@ -98,13 +100,17 @@
           ${linha("Laudo cautelar", s.laudo ? `${esc(s.laudo)}${s.laudoObs ? `<br/><small style="font-weight:400;white-space:pre-wrap">${esc(s.laudoObs)}</small>` : ""}` : null)}
           ${linha("Chave", s.possuiChave == null ? null : s.possuiChave ? "Possui" : "Não possui", s.possuiChave === false ? "red" : "")}
           ${linha("Vídeo do lote", s.temVideo == null ? null : s.temVideo ? "Disponível" : "Sem vídeo", s.temVideo === false ? "red" : "")}
-          ${linha("Encerramento previsto", s.dataFim ? tsStr(s.dataFim) : null)}
+          ${linha("Condição", esc(s.condicao))}
+          ${linha("Monta", esc(s.monta))}
+          ${linha("Funcionamento", esc(s.funcionamento))}
+          ${linha("Documento", esc(s.documento))}
+          ${linha(s.dataTipo === "inicio" ? "Início do pregão" : "Encerramento previsto", s.dataFim ? tsStr(s.dataFim) : null)}
         </table></div>
 
         <div class="sec"><div class="stitle">Valores no leilão${s.lidoEm ? ` (lidos em ${tsStr(s.lidoEm)})` : ""}</div><table>
-          ${linha("Lance atual", BRL(c.lance))}
+          ${linha(s.tipoVenda === "direta" ? "Preço de venda" : "Lance atual", BRL(c.lance))}
           ${linha(`Comissão (${PCT(p.comissaoPct, 1)})${p.comissaoAuto ? "" : " · estimada"}`, `+ ${BRL(c.comissao)}`, "amber")}
-          ${taxas.length ? taxas.map(([n, v]) => linha(n, `+ ${BRL(v)}`, "amber")).join("") : linha(`Taxas do leilão${p.taxasAuto ? "" : " · padrão estimado"}`, `+ ${BRL(p.taxasLeilao)}`, "amber")}
+          ${taxas.length && p.taxasOrigem !== "editado" ? taxas.map(([n, v]) => linha(n, `+ ${BRL(v)}`, "amber")).join("") : linha(`Taxas do leilão${p.taxasOrigem === "editado" ? " · editadas" : p.taxasAuto ? "" : " · padrão estimado"}`, `+ ${BRL(p.taxasLeilao)}`, "amber")}
           <tr class="hl"><td><strong>Custo no leilão</strong></td><td class="gold"><strong>${BRL(c.custoArremate)}</strong></td></tr>
         </table></div>
 
@@ -113,6 +119,7 @@
           ${linha("Margem desejada", PCT(p.margem))}
           ${linha("Conserto estimado", `+ ${BRL(p.custoConserto)}`, "red")}
           ${linha("Documentação", `+ ${BRL(p.custoDocumentacao)}`, "red")}
+          ${linha("Transporte", p.custoTransporte ? `+ ${BRL(p.custoTransporte)}` : null, "red")}
           ${linha("IPVA", `+ ${BRL(p.custoIPVA)}`, "red")}
           ${linha("Custo total", BRL(c.custoTotal))}
           <tr class="hl"><td><strong>Preço limite</strong></td><td class="gold"><strong>${c.precoLimite > 0 ? BRL(c.precoLimite) : c.precoLimite != null ? "Inviável" : "-"}</strong></td></tr>

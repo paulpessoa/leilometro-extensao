@@ -24,6 +24,32 @@
     abrir("welcome/welcome.html")
   })
 
+  // ─── SITES OPCIONAIS ───────────────────────────────────────────────────────
+  async function renderizarSites() {
+    const itens = await Promise.all(
+      Object.entries(LM.sites.SITES).map(async ([id, site]) => {
+        const on = await LM.sites.ativo(id)
+        const texto = on
+          ? `<b>${esc(site.nome)}</b> ligada. Recarregue as abas já abertas do site.`
+          : `<b>${esc(site.nome)}</b> (beta): o painel também nos lotes de lá.`
+        return `<div class="site ${on ? "on" : ""}"><span>${texto}</span><button data-site="${id}" data-on="${on}">${on ? "Desligar" : "Ligar"}</button></div>`
+      })
+    )
+    $("#sites").innerHTML = itens.join("")
+  }
+
+  $("#sites").addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-site]")
+    if (!btn) return
+    const alvo = { origins: LM.sites.SITES[btn.dataset.site].origens }
+    // O pedido precisa ser a primeira coisa no clique; o service worker registra os scripts
+    try {
+      await (btn.dataset.on === "true" ? chrome.permissions.remove(alvo) : chrome.permissions.request(alvo))
+    } catch {}
+    renderizarSites()
+  })
+  renderizarSites()
+
   // ─── LOTES ─────────────────────────────────────────────────────────────────
   let filtro = "todos"
   document.querySelectorAll("[data-filtro]").forEach((b) =>
