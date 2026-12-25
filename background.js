@@ -3,7 +3,7 @@
  * Abre páginas da extensão, badge do ícone, notificações do Modo Leilão,
  * lembretes dos lotes marcados (★) e chamadas de IA (a chave do usuário só é lida aqui).
  */
-importScripts("lib/util.js", "lib/calc.js", "lib/api.js", "lib/storage.js", "lib/prompt.js", "lib/ai.js")
+importScripts("lib/util.js", "lib/calc.js", "lib/api.js", "lib/storage.js", "lib/prompt.js", "lib/ai.js", "lib/sites.js")
 
 const LM = globalThis.LM
 
@@ -16,9 +16,23 @@ chrome.runtime.onInstalled.addListener(async (det) => {
     chrome.tabs.create({ url: chrome.runtime.getURL("welcome/welcome.html") })
   }
   reagendarLembretes()
+  sincronizarSites() // atualizar a extensão apaga os scripts registrados
 })
 
-chrome.runtime.onStartup.addListener(() => reagendarLembretes())
+chrome.runtime.onStartup.addListener(() => {
+  reagendarLembretes()
+  sincronizarSites()
+})
+
+// ─── SITES OPCIONAIS (Copart) ────────────────────────────────────────────────
+// Ligar e desligar é dar e tirar a permissão no popup; aqui os scripts acompanham.
+let filaSites = Promise.resolve()
+function sincronizarSites() {
+  filaSites = filaSites.then(() => LM.sites.sincronizar()).catch((e) => console.warn("[Leilômetro] sites opcionais:", e))
+  return filaSites
+}
+chrome.permissions.onAdded.addListener(sincronizarSites)
+chrome.permissions.onRemoved.addListener(sincronizarSites)
 
 // ─── MENSAGENS DO CONTENT SCRIPT E DAS PÁGINAS ───────────────────────────────
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
@@ -95,10 +109,12 @@ chrome.notifications.onClicked.addListener(async (id) => {
       await focarAba(parseInt(alvo))
     } else if (tipo === "lmlote" && alvo) {
       // aba do lote já aberta? senão abre
-      const abas = await chrome.tabs.query({ url: `*://*.leilo.com.br/lote/${alvo}*` })
+      const lot = await LM.storage.getLot(alvo)
+      const daCopart = alvo.match(/^copart-(\d+)$/)
+      const padrao = daCopart ? `https://*.copart.com.br/lot/${daCopart[1]}*` : `*://*.leilo.com.br/lote/${alvo}*`
+      const abas = await chrome.tabs.query({ url: padrao })
       if (abas[0]?.id != null) await focarAba(abas[0].id)
       else {
-        const lot = await LM.storage.getLot(alvo)
         chrome.tabs.create({ url: lot?.url || `https://leilo.com.br/lote/${alvo}/` })
       }
     }
@@ -157,7 +173,8 @@ chrome.alarms.onAlarm.addListener(async (alarme) => {
   if (snap.dataFim && falta < -ATRASO_TOLERADO_MS) return
 
   const { calc } = LM.calc.analisar(snap, lot.user || {}, cfg)
-  const quando = falta > 0 ? `encerra em ${Math.max(1, Math.round(falta / 60000))} min` : "está encerrando"
+  const verbo = snap.dataTipo === "inicio" ? ["vai a pregão", "começou o pregão"] : ["encerra", "está encerrando"]
+  const quando = falta > 0 ? `${verbo[0]} em ${Math.max(1, Math.round(falta / 60000))} min` : verbo[1]
   notificar(
     `lmlote|${id}|${Date.now()}`,
     `⏰ Lote ${quando}`,

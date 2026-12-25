@@ -45,8 +45,8 @@
         </div>
         ${
           live.ativo
-            ? `<div class="li-live-status"><span class="li-rec">●</span> Rastreando · consulta a cada ${esc(cfg.intervaloPolling)}s · <span data-live="atualizado"></span></div>`
-            : `<span class="li-hint">Ligue durante o pregão: o Leilômetro acompanha os lances e apita nos valores abaixo. Deixe esta aba aberta (pode ficar em segundo plano).</span>`
+            ? `<div class="li-live-status"><span class="li-rec">●</span> Rastreando · ${LM.scrape.temApi ? "consulta" : "leitura da tela"} a cada ${esc(cfg.intervaloPolling)}s · <span data-live="atualizado"></span></div>`
+            : `<span class="li-hint">Ligue durante o pregão: o Leilômetro acompanha os lances e apita nos valores abaixo. Deixe esta aba aberta (pode ficar em segundo plano).${LM.scrape.temApi ? "" : ` Na ${esc(LM.scrape.nome)} ele só relê esta tela: se o site não atualizar o lance aqui, recarregue a página.`}</span>`
         }
         <div data-live="stats"></div>
 
@@ -55,7 +55,7 @@
           <label class="li-check"><input type="checkbox" data-regra="faltam" ${r.faltam ? "checked" : ""}/>
             faltarem <input type="number" class="li-mini-input" data-live-cfg="faltam" min="1" max="50" value="${esc(cfg.alertaFaltamLances)}"/> lances para o teto</label>
           <label class="li-check"><input type="checkbox" data-regra="teto" ${r.teto ? "checked" : ""}/> o lance passar do teto <small>(som crítico)</small></label>
-          <label class="li-check"><input type="checkbox" data-regra="encerrando" ${r.encerrando ? "checked" : ""}/> faltar 1 minuto para o encerramento previsto</label>
+          <label class="li-check"><input type="checkbox" data-regra="encerrando" ${r.encerrando ? "checked" : ""}/> faltar 1 minuto para o ${panel().snapshot?.dataTipo === "inicio" ? "início do pregão" : "encerramento previsto"}</label>
           <label class="li-check"><input type="checkbox" data-regra="novo" ${r.novo ? "checked" : ""}/> houver um novo lance <small>(bip curto)</small></label>
         </div>
 
@@ -319,14 +319,15 @@
     if (!live.ativo || live.consultando) return
     live.consultando = true
     try {
-      const snap = await LM.api.buscarLote(live.loteId, { forcar: true })
+      const snap = await LM.scrape.consultar(live.loteId)
       if (!live.ativo || live.loteId !== panel().loteId) return
-      if (!snap) throw new Error("sem resposta da API")
+      if (!snap) throw new Error("sem resposta do site")
       live.ultimaConsulta = Date.now()
       live.erro = null
       const dom = LM.scrape.lerLanceDoDom()
       const valor = Math.max(snap.lance || 0, dom || 0) || null
-      registrarLance(valor, { ...snap, fonte: dom && dom > (snap.lance || 0) ? "API + página" : "API" })
+      const fonte = !LM.scrape.temApi ? "Página (ao vivo)" : dom && dom > (snap.lance || 0) ? "API + página" : "API"
+      registrarLance(valor, { ...snap, fonte })
     } catch (e) {
       live.erro = "falha ao consultar, tentando de novo"
     } finally {
@@ -398,7 +399,7 @@
     const cond = falta > 0 && falta <= 60000
     if (cond && !live.disparados.has("fim")) {
       live.disparados.add("fim")
-      disparar("apito", `Encerramento previsto em menos de 1 minuto (${BRL0(panel().analise.calc.lance)})`)
+      disparar("apito", `${s.dataTipo === "inicio" ? "O pregão começa" : "Encerramento previsto"} em menos de 1 minuto (${BRL0(panel().analise.calc.lance)})`)
     } else if (!cond && falta > 60000) {
       live.disparados.delete("fim")
     }

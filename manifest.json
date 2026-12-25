@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Leilômetro: Análise de Oportunidade",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Análise de leilões de veículos em tempo real: custo real, preço limite, alertas de lance, comparador e assistente de IA.",
   "icons": {
     "16": "icons/icon16.png",
@@ -51,12 +51,14 @@
   "permissions": [
     "storage",
     "notifications",
-    "alarms"
+    "alarms",
+    "scripting"
   ],
   "host_permissions": [
     "*://*.leilo.com.br/*"
   ],
   "optional_host_permissions": [
+    "https://*.copart.com.br/*",
     "https://api.openai.com/*",
     "https://generativelanguage.googleapis.com/*"
   ],

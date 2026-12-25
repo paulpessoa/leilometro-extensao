@@ -30,6 +30,8 @@
       fmt: (v) => (v ? `<span style="color:#f5c66b">${esc(v)}</span>` : '<span class="muted">nenhum</span>'),
       texto: true
     },
+    { rotulo: "Condição", v: (a) => a.snapshot.condicao, texto: true },
+    { rotulo: "Monta", v: (a) => a.snapshot.monta, texto: true },
     { rotulo: "Local", v: (a) => a.snapshot.local, texto: true },
     { secao: "Leilão" },
     {
@@ -39,7 +41,7 @@
       csv: (v) => v
     },
     { rotulo: "Lances no site", v: (a) => a.snapshot.qtdLances, fmt: (v) => v ?? "-" },
-    { rotulo: "Encerramento previsto", v: (a) => a.snapshot.dataFim, fmt: (v) => (v ? tsStr(v) : "-"), texto: true, csv: (v) => (v ? tsStr(v) : "") },
+    { rotulo: "Encerramento ou pregão", v: (a) => a.snapshot.dataFim, fmt: (v) => (v ? tsStr(v) : "-"), texto: true, csv: (v) => (v ? tsStr(v) : "") },
     { rotulo: "Comissão", v: (a) => a.params.comissaoPct, fmt: (v) => PCT(v, 1), csv: (v) => v },
     { rotulo: "Taxas do leilão", v: (a) => a.params.taxasLeilao, fmt: BRL0, melhor: "min" },
     { rotulo: "Custo no leilão", v: (a) => a.calc.custoArremate, fmt: BRL0, melhor: "min" },
@@ -47,6 +49,7 @@
     { rotulo: "FIPE", campo: "fipe", v: (a) => a.params.fipe, fmt: BRL0 },
     { rotulo: "Margem desejada", v: (a) => a.params.margem, fmt: (v) => PCT(v), csv: (v) => v },
     { rotulo: "Conserto estimado", campo: "custoConserto", v: (a) => a.params.custoConserto, fmt: BRL0 },
+    { rotulo: "Transporte", v: (a) => a.params.custoTransporte, fmt: BRL0 },
     { rotulo: "Custo total", v: (a) => a.calc.custoTotal, fmt: BRL0, melhor: "min" },
     { rotulo: "Preço limite", v: (a) => a.calc.precoLimite, fmt: (v) => (v > 0 ? BRL0(v) : v != null ? "Inviável" : "-"), melhor: "max" },
     { rotulo: "Meu teto", campo: "tetoLance", v: (a) => a.params.tetoLance, fmt: BRL0 },

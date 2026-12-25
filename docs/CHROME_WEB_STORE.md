@@ -136,6 +136,22 @@ Usada para agendar o lembrete opcional dos lotes que o usuário marca com "Lembr
 O acesso a *.leilo.com.br é necessário para exibir o painel na página do lote e ler os dados públicos desse lote (lance, comissão, taxas, veículo e horário de encerramento), na página e na API pública do próprio site (api.leilo.com.br). O acesso opcional a api.openai.com e generativelanguage.googleapis.com só é pedido, com o aviso do Chrome, se o usuário salvar a própria chave de API, e serve apenas para enviar as perguntas dele ao provedor escolhido. O modo padrão, sem chave, copia a pergunta e abre o ChatGPT, o Gemini ou o Claude em uma nova aba, sem permissão extra.
 ```
 
+**Só se a versão 1.3.0 for enviada com a Copart** (antes, leia os termos em [COPART.md](COPART.md)):
+
+Justificativa de scripting:
+
+```
+Usada para registrar o painel da extensão nas páginas de lote da Copart (copart.com.br) somente depois que o usuário liga esse site no popup e aceita o acesso. Sem essa ação, nada é registrado. Os scripts registrados são os arquivos do próprio pacote; não há código remoto.
+```
+
+Acrescente à justificativa de host:
+
+```
+O acesso opcional a *.copart.com.br só é pedido quando o usuário liga a Copart no popup. Serve para mostrar o painel e ler o texto da página do lote que ele abriu. A extensão não clica, não dá lances e não lê dados da conta.
+```
+
+O "único propósito" acima cita só leilo.com.br: acrescente copart.com.br. A página de privacidade do site também precisa citar a Copart.
+
 **Código remoto:** Não. Todo o JavaScript está no pacote; as chamadas às APIs de IA e do leiloeiro só trafegam dados (JSON).
 
 **Uso de dados** (formulário de divulgação):
