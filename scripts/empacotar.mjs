@@ -3,7 +3,8 @@
  * Sem dependências: escreve o ZIP à mão (deflate do zlib + CRC32), sempre com
  * "/" nos caminhos (o Compress-Archive do Windows PowerShell 5.1 grava "\").
  *
- * Uso: node scripts/empacotar.mjs
+ * Uso: node scripts/empacotar.mjs          todos os sites
+ *      node scripts/empacotar.mjs --loja   sem os sites de FORA_DA_LOJA
  */
 import fs from "node:fs"
 import path from "node:path"
@@ -55,7 +56,15 @@ function dataDos(d) {
   return { hora, dia }
 }
 
+// Os termos destes sites só permitem uso pessoal do conteúdo (ver docs/LEILOEIROS.md).
+// Com autorização por escrito, tire o site daqui.
+const FORA_DA_LOJA = ["copart.com.br", "sodresantoro.com.br"]
+const paraLoja = process.argv.includes("--loja")
+
 const manifest = JSON.parse(fs.readFileSync(path.join(raiz, "manifest.json"), "utf8"))
+if (paraLoja) {
+  manifest.optional_host_permissions = manifest.optional_host_permissions.filter((h) => !FORA_DA_LOJA.some((s) => h.includes(s)))
+}
 const arquivos = INCLUIR.flatMap(listar).map((r) => r.split(path.sep).join("/"))
 
 const locais = []
@@ -64,7 +73,8 @@ let offset = 0
 const { hora, dia } = dataDos(new Date())
 
 for (const nome of arquivos) {
-  const dados = fs.readFileSync(path.join(raiz, nome))
+  const dados =
+    nome === "manifest.json" ? Buffer.from(JSON.stringify(manifest, null, 2) + "\n") : fs.readFileSync(path.join(raiz, nome))
   const comprimido = zlib.deflateRawSync(dados, { level: 9 })
   const crc = crc32(dados)
   const nomeBuf = Buffer.from(nome, "utf8")
@@ -109,7 +119,7 @@ fim.writeUInt16LE(arquivos.length, 10)
 fim.writeUInt32LE(tamanhoCentral, 12)
 fim.writeUInt32LE(offset, 16)
 
-const destino = path.join(raiz, "dist", `leilometro-${manifest.version}.zip`)
+const destino = path.join(raiz, "dist", `leilometro-${manifest.version}${paraLoja ? "-loja" : ""}.zip`)
 fs.mkdirSync(path.dirname(destino), { recursive: true })
 fs.writeFileSync(destino, Buffer.concat([...locais, ...centrais, fim]))
 console.log(`${path.relative(raiz, destino)} — ${arquivos.length} arquivos, ${(fs.statSync(destino).size / 1024).toFixed(0)} KB`)

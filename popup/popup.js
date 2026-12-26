@@ -27,7 +27,8 @@
   // ─── SITES OPCIONAIS ───────────────────────────────────────────────────────
   async function renderizarSites() {
     const itens = await Promise.all(
-      Object.entries(LM.sites.SITES).map(async ([id, site]) => {
+      LM.sites.disponiveis().map(async (id) => {
+        const site = LM.sites.SITES[id]
         const on = await LM.sites.ativo(id)
         return `<button class="site ${on ? "on" : ""}" data-site="${id}" data-on="${on}" aria-pressed="${on}" title="${on ? "Desligar" : "Ligar"} o painel neste site">${on ? "✓ " : ""}${esc(site.nome)}</button>`
       })

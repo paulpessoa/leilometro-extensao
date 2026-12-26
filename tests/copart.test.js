@@ -165,6 +165,11 @@ test("registro dos sites: mesmos scripts do manifest, só com outra leitura, e a
   }
 })
 
+test("site fora do manifest (pacote da loja) não aparece nem é registrado", () => {
+  assert.deepStrictEqual(sites.disponiveis({ optional_host_permissions: ["https://*.vipleiloes.com.br/*"] }), ["vip"])
+  assert.deepStrictEqual(sites.disponiveis({}), [])
+})
+
 test("sincronizar acompanha a permissão: liga, atualiza e desliga", async () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(raiz, "manifest.json"), "utf8"))
   const reg = new Map()

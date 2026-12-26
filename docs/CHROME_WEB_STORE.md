@@ -1,4 +1,4 @@
-# Publicação na Chrome Web Store: v1.2.0
+# Publicação na Chrome Web Store: v1.4.0
 
 Textos prontos para colar no painel do desenvolvedor da Chrome Web Store.
 
@@ -6,8 +6,10 @@ Textos prontos para colar no painel do desenvolvedor da Chrome Web Store.
 
 ```bash
 node --test "tests/*.test.js"   # todos devem passar
-node scripts/empacotar.mjs      # gera dist/leilometro-1.2.0.zip
+node scripts/empacotar.mjs --loja   # gera dist/leilometro-1.4.0-loja.zip
 ```
+
+O pacote `--loja` sai sem Copart e Sodré Santoro, por causa dos termos desses sites (ver [LEILOEIROS.md](LEILOEIROS.md)). Se mudar os sites do pacote, mude também os textos abaixo.
 
 O pacote leva só os arquivos da extensão (sem `docs/`, `tests/`, `scripts/` e `.md`).
 Envie em **Pacote › Fazer upload de novo pacote**.
@@ -73,7 +75,7 @@ Política completa: leilometro.com.br/privacidade
 
 🌐 ONDE FUNCIONA
 
-leilo.com.br. O Leilômetro é um projeto independente, sem vínculo com o leiloeiro nem com OpenAI, Google ou Anthropic.
+leilo.com.br. Em beta, você pode ligar também a VIP Leilões, a Guariglia e a Freitas, uma a uma, no ícone da extensão. O Leilômetro é um projeto independente, sem vínculo com os leiloeiros nem com OpenAI, Google ou Anthropic.
 
 ⌨️ Ctrl+Shift+L abre e fecha o painel na página do lote.
 
@@ -85,14 +87,14 @@ Desenvolvido por QiSites | contato@qisites.com.br e contato@leilometro.com.br
 **Categoria:** Ferramentas (ou Produtividade)
 **Idioma:** Português (Brasil)
 
-**Novidades da versão 1.2.0:**
+**Novidades da versão 1.4.0** (a loja não tem campo próprio: se quiser, cole no começo da descrição detalhada):
 
 ```
+• Novos leiloeiros em beta, desligados por padrão: VIP Leilões, Guariglia e Freitas
 • Assistente de IA sem chave: copia a pergunta e abre o ChatGPT, o Gemini ou o Claude
-• Comparador e relatório também funcionam sem chave
-• Controle sobre o envio das suas anotações
+• Custo de transporte, taxas e lance editáveis no painel
+• Aviso quando o preço limite usa a FIPE cheia
 • Correções no painel, nos lembretes, no comparador e no backup
-• Mesmas permissões da versão anterior
 ```
 
 **Capturas de tela sugeridas** (1280×800):
@@ -104,12 +106,12 @@ Desenvolvido por QiSites | contato@qisites.com.br e contato@leilometro.com.br
 
 ## 3. Práticas de privacidade
 
-Textos para a v1.2.0 (cada campo aceita até 1.000 caracteres).
+Textos para a v1.4.0 (cada campo aceita até 1.000 caracteres).
 
 **Descrição do único propósito:**
 
 ```
-Ajudar quem compra em leilões de veículos a avaliar e acompanhar o lote aberto no site do leiloeiro (leilo.com.br): um painel calcula o custo real de arrematação (lance, comissão e taxas), o preço limite para a margem desejada, o score de oportunidade e o uso do veículo por KM/ano, aponta sinais de risco do lote e, se o usuário ativar, avisa com som e notificação quando o lance se aproxima do teto dele ou quando o lote está para encerrar.
+Ajudar quem compra em leilões de veículos a avaliar e acompanhar o lote aberto no site do leiloeiro (leilo.com.br e, se o usuário ligar, VIP Leilões, Guariglia e Freitas): um painel calcula o custo real de arrematação (lance, comissão e taxas), o preço limite para a margem desejada, o score de oportunidade e o uso do veículo por KM/ano, aponta sinais de risco do lote e, se o usuário ativar, avisa com som e notificação quando o lance se aproxima do teto dele ou quando o lote está para encerrar.
 ```
 
 **Justificativa de storage:**
@@ -133,24 +135,14 @@ Usada para agendar o lembrete opcional dos lotes que o usuário marca com "Lembr
 **Justificativa de permissão do host:**
 
 ```
-O acesso a *.leilo.com.br é necessário para exibir o painel na página do lote e ler os dados públicos desse lote (lance, comissão, taxas, veículo e horário de encerramento), na página e na API pública do próprio site (api.leilo.com.br). O acesso opcional a api.openai.com e generativelanguage.googleapis.com só é pedido, com o aviso do Chrome, se o usuário salvar a própria chave de API, e serve apenas para enviar as perguntas dele ao provedor escolhido. O modo padrão, sem chave, copia a pergunta e abre o ChatGPT, o Gemini ou o Claude em uma nova aba, sem permissão extra.
+O acesso a *.leilo.com.br é necessário para exibir o painel na página do lote e ler os dados públicos desse lote (lance, comissão, taxas, veículo e horário de encerramento), na página e na API pública do próprio site (api.leilo.com.br). O acesso opcional a *.vipleiloes.com.br, *.guariglialeiloes.com.br e *.freitasleiloeiro.com.br só é pedido, site por site, quando o usuário liga o leiloeiro no popup, e serve para mostrar o painel e ler o texto da página do lote que ele abriu; a extensão não clica, não dá lances e não lê dados da conta. O acesso opcional a api.openai.com e generativelanguage.googleapis.com só é pedido, com o aviso do Chrome, se o usuário salvar a própria chave de API, e serve apenas para enviar as perguntas dele ao provedor escolhido. O modo padrão, sem chave, copia a pergunta e abre o ChatGPT, o Gemini ou o Claude em uma nova aba, sem permissão extra.
 ```
 
-**Só se a versão 1.3.0 for enviada com a Copart** (antes, leia os termos em [COPART.md](COPART.md)):
-
-Justificativa de scripting:
+**Justificativa de scripting:**
 
 ```
-Usada para registrar o painel da extensão nas páginas de lote da Copart (copart.com.br) somente depois que o usuário liga esse site no popup e aceita o acesso. Sem essa ação, nada é registrado. Os scripts registrados são os arquivos do próprio pacote; não há código remoto.
+Usada para registrar o painel da extensão nas páginas de lote de outros leiloeiros somente depois que o usuário liga cada site no popup e aceita o acesso. Sem essa ação, nada é registrado. Os scripts registrados são os arquivos do próprio pacote; não há código remoto.
 ```
-
-Acrescente à justificativa de host:
-
-```
-O acesso opcional a *.copart.com.br só é pedido quando o usuário liga a Copart no popup. Serve para mostrar o painel e ler o texto da página do lote que ele abriu. A extensão não clica, não dá lances e não lê dados da conta.
-```
-
-O "único propósito" acima cita só leilo.com.br: acrescente copart.com.br. A página de privacidade do site também precisa citar a Copart.
 
 **Código remoto:** Não. Todo o JavaScript está no pacote; as chamadas às APIs de IA e do leiloeiro só trafegam dados (JSON).
 

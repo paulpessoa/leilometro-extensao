@@ -33,7 +33,7 @@ Site:
 - Modo Leilão: acompanha os lances e avisa com som, notificação e título da aba.
 - Lembrete antes do encerramento de um lote salvo, mesmo com a aba fechada.
 - Comparador com exportação em CSV e relatório para impressão.
-- Copart (beta, desligada por padrão): ligue no popup para ter o painel nos lotes de `copart.com.br`, lendo só a página aberta. Veja [docs/COPART.md](docs/COPART.md), com os termos de uso do site.
+- Mais leiloeiros (beta, desligados por padrão): ligue Copart, VIP Leilões, Guariglia, Sodré Santoro ou Freitas no popup para ter o painel nos lotes de lá, lendo só a página aberta. Veja [docs/LEILOEIROS.md](docs/LEILOEIROS.md), com os termos de uso dos sites.
 - Assistente de IA: por padrão copia uma pergunta com os dados do lote e abre o ChatGPT, o Gemini ou o Claude; opcionalmente chama OpenAI ou Gemini com a sua chave.
 
 ## Stack
@@ -93,8 +93,8 @@ Textos da ficha da loja e justificativas de permissão: [docs/CHROME_WEB_STORE.m
 | `notifications` | Avisos do Modo Leilão e lembretes |
 | `alarms` | Lembrete antes do encerramento de um lote salvo |
 | Host `*.leilo.com.br` | Ler o lote aberto e consultar a API do site |
-| `scripting` | Registra o painel na Copart depois que você liga |
-| Opcional: `*.copart.com.br` | Pedida só quando você liga a Copart no popup |
+| `scripting` | Registra o painel nos leiloeiros que você liga |
+| Opcionais: os cinco leiloeiros acima | Pedidas uma a uma, só quando você liga o site no popup |
 | Opcionais: `api.openai.com`, `generativelanguage.googleapis.com` | Pedidas só quando você salva a sua própria chave de API |
 | `externally_connectable` (`www.leilometro.com.br`) | Permite ao site saber se a extensão está instalada |
 
@@ -113,17 +113,17 @@ A extensão não envia nada a servidores do projeto. No modo de IA sem chave, a 
 
 ## Estado e próximos passos
 
-A versão 1.1.0 está publicada na Chrome Web Store (página da loja atualizada em 14/10/2026). As versões 1.2.0 e 1.3.0 estão neste repositório e ainda não foram enviadas; veja o [CHANGELOG.md](CHANGELOG.md).
+A versão 1.1.0 está publicada na Chrome Web Store (página da loja atualizada em 14/10/2026). As versões 1.2.0 a 1.4.0 estão neste repositório e ainda não foram enviadas; veja o [CHANGELOG.md](CHANGELOG.md).
 
 Próximos passos:
 
-- Enviar a versão 1.2.0 para a loja.
+- Enviar a versão 1.4.0 para a loja.
 - Testar a leitura pelo DOM e o Modo Leilão.
 - Tirar a chave de IA do alcance dos content scripts.
-- Testar a Copart em lotes reais e rever os termos do site antes de enviar à loja.
+- Pedir autorização por escrito à Copart e à Sodré Santoro antes de incluí-las no pacote da loja.
 - Suportar outros leiloeiros.
 
-O site suportado é o leilo.com.br; copart.com.br está em beta. A leitura pelo DOM em `content/scrape.js` depende de classes que mudam quando o site é redesenhado. A extensão é apoio à decisão: leia o edital e vistorie o veículo.
+O site suportado é o leilo.com.br; os outros leiloeiros estão em beta. A leitura pelo DOM em `content/scrape.js` depende de classes que mudam quando o site é redesenhado. A extensão é apoio à decisão: leia o edital e vistorie o veículo.
 
 ## Licença
 
