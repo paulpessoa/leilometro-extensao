@@ -152,14 +152,17 @@ test("datas: respeita o fuso escrito na tela", () => {
   assert.strictEqual(copart.dataHora("Venda Futura"), null)
 })
 
-test("registro da Copart: mesmos scripts do manifest, só com outra leitura, e arquivos existem", () => {
+test("registro dos sites: mesmos scripts do manifest, só com outra leitura, e arquivos existem", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(raiz, "manifest.json"), "utf8"))
-  const r = sites.registro("copart", manifest)
-  assert.ok(!r.js.includes("content/scrape.js"))
-  assert.strictEqual(r.js.length, manifest.content_scripts[0].js.length + 1)
-  assert.ok(r.js.indexOf("lib/copart.js") > r.js.indexOf("lib/api.js"))
-  for (const f of r.js) assert.ok(fs.existsSync(path.join(raiz, f)), f)
-  assert.ok(sites.SITES.copart.origens.every((o) => manifest.optional_host_permissions.includes(o)))
+  for (const id of Object.keys(sites.SITES)) {
+    const r = sites.registro(id, manifest)
+    assert.ok(!r.js.includes("content/scrape.js"))
+    assert.strictEqual(r.js.length, manifest.content_scripts[0].js.length + 3)
+    const ordem = ["lib/api.js", "lib/leitura.js", "lib/copart.js", "lib/leiloeiros.js", "content/scrape-tela.js", "content/panel.js"].map((f) => r.js.indexOf(f))
+    assert.deepStrictEqual(ordem, [...ordem].sort((a, b) => a - b))
+    for (const f of r.js) assert.ok(fs.existsSync(path.join(raiz, f)), f)
+    assert.ok(sites.SITES[id].origens.every((o) => manifest.optional_host_permissions.includes(o)))
+  }
 })
 
 test("sincronizar acompanha a permissão: liga, atualiza e desliga", async () => {
@@ -169,7 +172,7 @@ test("sincronizar acompanha a permissão: liga, atualiza e desliga", async () =>
   let permitido = true
   globalThis.chrome = {
     runtime: { getManifest: () => manifest },
-    permissions: { contains: async () => permitido },
+    permissions: { contains: async ({ origins }) => permitido && origins[0].includes("copart") },
     scripting: {
       getRegisteredContentScripts: async ({ ids }) => ids.filter((i) => reg.has(i)).map((i) => reg.get(i)),
       registerContentScripts: async ([d]) => (chamadas.push("liga"), reg.set(d.id, d)),

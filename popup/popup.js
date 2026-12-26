@@ -29,13 +29,14 @@
     const itens = await Promise.all(
       Object.entries(LM.sites.SITES).map(async ([id, site]) => {
         const on = await LM.sites.ativo(id)
-        const texto = on
-          ? `<b>${esc(site.nome)}</b> ligada. Recarregue as abas já abertas do site.`
-          : `<b>${esc(site.nome)}</b> (beta): o painel também nos lotes de lá.`
-        return `<div class="site ${on ? "on" : ""}"><span>${texto}</span><button data-site="${id}" data-on="${on}">${on ? "Desligar" : "Ligar"}</button></div>`
+        return `<button class="site ${on ? "on" : ""}" data-site="${id}" data-on="${on}" aria-pressed="${on}" title="${on ? "Desligar" : "Ligar"} o painel neste site">${on ? "✓ " : ""}${esc(site.nome)}</button>`
       })
     )
-    $("#sites").innerHTML = itens.join("")
+    const algum = itens.some((i) => i.includes('data-on="true"'))
+    $("#sites").innerHTML = `
+      <div class="sites-titulo"><b>Outros leiloeiros</b> (beta): toque para ligar o painel</div>
+      <div class="sites-lista">${itens.join("")}</div>
+      ${algum ? '<div class="sites-titulo">Ligou agora? Recarregue as abas já abertas do site.</div>' : ""}`
   }
 
   $("#sites").addEventListener("click", async (e) => {

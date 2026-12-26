@@ -49,12 +49,16 @@ function carregar(arquivos, { local = {}, sync = {}, extra = {} } = {}) {
 }
 
 // "scripting" não gera aviso no Chrome; host novo obrigatório geraria e desativaria a
-// extensão de quem já instalou. Por isso a Copart é opcional.
+// extensão de quem já instalou. Por isso os outros leiloeiros são opcionais.
 test("manifest: nenhuma permissão obrigatória com aviso novo em relação à 1.1.0 publicada", () => {
   assert.deepStrictEqual(manifest.permissions, ["storage", "notifications", "alarms", "scripting"])
   assert.deepStrictEqual(manifest.host_permissions, ["*://*.leilo.com.br/*"])
   assert.deepStrictEqual(manifest.optional_host_permissions, [
     "https://*.copart.com.br/*",
+    "https://*.vipleiloes.com.br/*",
+    "https://*.guariglialeiloes.com.br/*",
+    "https://*.sodresantoro.com.br/*",
+    "https://*.freitasleiloeiro.com.br/*",
     "https://api.openai.com/*",
     "https://generativelanguage.googleapis.com/*"
   ])
