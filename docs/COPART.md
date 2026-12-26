@@ -7,7 +7,7 @@ flowchart LR
   P["Popup: Ligar na Copart"] -->|"chrome.permissions.request"| U["Você aceita o aviso do Chrome"]
   U --> R["lib/sites.js registra os content scripts"]
   R --> T["Página do lote que você abriu"]
-  T -->|"rótulo + valor ao lado"| L["lib/copart.js"]
+  T -->|"rótulo + valor ao lado"| L["lib/leitura.js e lib/copart.js"]
   L --> C["lib/calc.js: custo, preço limite, sinais"]
   C --> D["Painel"]
   L -. "campo ausente" .-> N["'não encontrado' ou campo para digitar"]
@@ -53,6 +53,6 @@ Os "Termos e Condições Gerais de Venda" da Copart (revisão 60, 20/08/2026) tr
 
 ## O que falta conferir
 
-- Rodar num lote real com a extensão carregada: até aqui os testes usam amostras refeitas a partir de 3 lotes reais (leilão, venda futura e Copart Select).
+- Em 25/12/2026 o painel rodou num lote de leilão real, no Chrome, com o código carregado na página. Falta conferir a extensão instalada, com a permissão dada pelo popup.
 - Página com login feito e tela do pregão ao vivo: não foram vistas.
 - Site em inglês: os rótulos estão só em português.

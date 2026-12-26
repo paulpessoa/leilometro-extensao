@@ -2,6 +2,18 @@
 
 Mudanças da extensão Leilômetro, do ponto de vista de quem usa.
 
+## 1.4.0 (ainda não publicada)
+
+### Novo
+
+- Mais leiloeiros (beta, desligados por padrão): VIP Leilões, Guariglia, Sodré Santoro e Freitas. Ligue cada um no popup. Detalhes em [docs/LEILOEIROS.md](docs/LEILOEIROS.md).
+- Taxas e comissão lidas do lote na Guariglia, na Freitas e na Sodré Santoro. Na VIP elas não aparecem na página, e o painel avisa.
+- Sinais novos: problemas citados na descrição do lote, leilão encerrado e taxas fora da página.
+
+### Corrigido
+
+- Textos do painel escuros demais em sites que mudam a cor de todos os elementos.
+
 ## 1.3.0 (ainda não publicada)
 
 ### Novo

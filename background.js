@@ -24,7 +24,7 @@ chrome.runtime.onStartup.addListener(() => {
   sincronizarSites()
 })
 
-// ─── SITES OPCIONAIS (Copart) ────────────────────────────────────────────────
+// ─── SITES OPCIONAIS ─────────────────────────────────────────────────────────
 // Ligar e desligar é dar e tirar a permissão no popup; aqui os scripts acompanham.
 let filaSites = Promise.resolve()
 function sincronizarSites() {
@@ -101,6 +101,11 @@ async function focarAba(tabId) {
   if (t?.windowId != null) await chrome.windows.update(t.windowId, { focused: true })
 }
 
+const mesmaPagina = (a, b) => {
+  const limpa = (u) => String(u || "").split("#")[0].replace(/\/$/, "").toLowerCase()
+  return !!b && limpa(a) === limpa(b)
+}
+
 chrome.notifications.onClicked.addListener(async (id) => {
   chrome.notifications.clear(id)
   const [tipo, alvo] = id.split("|")
@@ -110,9 +115,10 @@ chrome.notifications.onClicked.addListener(async (id) => {
     } else if (tipo === "lmlote" && alvo) {
       // aba do lote já aberta? senão abre
       const lot = await LM.storage.getLot(alvo)
-      const daCopart = alvo.match(/^copart-(\d+)$/)
-      const padrao = daCopart ? `https://*.copart.com.br/lot/${daCopart[1]}*` : `*://*.leilo.com.br/lote/${alvo}*`
-      const abas = await chrome.tabs.query({ url: padrao })
+      const site = LM.sites.doLote(alvo)
+      const abas = site
+        ? (await chrome.tabs.query({ url: LM.sites.SITES[site].origens })).filter((a) => mesmaPagina(a.url, lot?.url))
+        : await chrome.tabs.query({ url: `*://*.leilo.com.br/lote/${alvo}*` })
       if (abas[0]?.id != null) await focarAba(abas[0].id)
       else {
         chrome.tabs.create({ url: lot?.url || `https://leilo.com.br/lote/${alvo}/` })
